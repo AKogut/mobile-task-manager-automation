@@ -224,17 +224,33 @@ raw queries.
 wrong credentials, a failed auth, and a Home screen that never appears. The
 tell-tale sign is that `TC-AUTH-002` (wrong password) passes while
 `TC-AUTH-001` fails — any dropped character still counts as an incorrect
-password, but a valid login needs the exact string. `LoginScreen` mitigates this
-by entering text through `XCUIElement.replaceText`, which clears the field,
-types, verifies the field value (length only, for masked fields), and retries up
-to three times. CRUD tests avoid the login form altogether via the seeded
-session described above.
+password, but a valid login needs the exact string. Every keystroke re-renders
+the controlled React Native input, which is what loses them. `LoginScreen`
+mitigates this by entering text through `XCUIElement.replaceText`, which clears
+the field, types one character at a time, verifies the field value (length only,
+for masked fields), and retries up to three times. CRUD tests avoid the login
+form altogether via the seeded session described above.
 
 **A test fails intermittently.**
 `run-tests.sh` runs `xcodebuild` with `-retry-tests-on-failure -test-iterations 3`,
 Xcode's built-in retry mechanism for flaky UI tests, so a single transient
 failure is retried automatically. The exit code is the source of truth: it is `0`
 only if every test ultimately passes.
+
+**CI stops with "Unable to find a device matching the provided destination specifier".**
+A runner can host several iOS runtimes, and an iPhone on a runtime the active
+Xcode cannot run is still listed by `simctl`, but rejected by `xcodebuild`. CI
+therefore picks the simulator from the _Available_ section of
+`xcodebuild -showdestinations` — Xcode's own eligibility check — through
+[`scripts/select-simulator.rb`](scripts/select-simulator.rb), preferring the
+iPhone 17 Pro Max and the newest runtime, and logs the choice.
+
+**"The test runner failed to initialize for UI testing (Timed out while loading Accessibility)".**
+On a freshly booted simulator the runner can time out before a single test
+runs, so `-retry-tests-on-failure` has nothing to retry. On CI, when — and only
+when — this error appears, the suite runs once more (`test-without-building`) on
+the now warm simulator, and the job records a warning. A genuine test failure is
+never retried this way.
 
 **The verbose `xcodebuild` log looks truncated or misleading.**
 The streamed log is buffered and unreliable to read live. Trust the process exit
@@ -332,8 +348,9 @@ The XCUITest logic is a reusable workflow
 ([`.github/workflows/xcuitest-suite.yml`](../.github/workflows/xcuitest-suite.yml),
 `workflow_call`), also exposed as a thin on-demand caller
 ([`.github/workflows/xcuitest-tests.yml`](../.github/workflows/xcuitest-tests.yml),
-`workflow_dispatch`). It boots an available iPhone simulator, builds the app with
-its JS bundle embedded (`FORCE_BUNDLING`, so no Metro is needed on CI), runs the
-suite via `npm run ios:test`, and uploads the HTML report and the raw `.xcresult`
+`workflow_dispatch`). It picks an iPhone simulator the active Xcode supports
+(see [Troubleshooting](#troubleshooting)), boots it, builds the app with its JS
+bundle embedded (`FORCE_BUNDLING`, so no Metro is needed on CI), runs the suite
+via `npm run ios:test`, and uploads the HTML report and the raw `.xcresult`
 bundle as artifacts. Only the nightly orchestrator publishes Pages, so on-demand
 runs never clobber the shared report.

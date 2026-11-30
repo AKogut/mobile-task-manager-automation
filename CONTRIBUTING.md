@@ -42,7 +42,7 @@ Each suite has its own README with the commands to run it: [appium-tests](appium
 
 ## Before Opening a Pull Request
 
-The pre-commit hook formats and lints staged files, and the pre-push hook runs the same checks as CI:
+The pre-commit hook formats and lints staged files, and the pre-push hook runs the lint, typecheck and unit tests that CI runs:
 
 ```
 npm run lint
@@ -50,8 +50,10 @@ npm run typecheck
 npm test --prefix app
 ```
 
+CI also enforces the unit coverage threshold. Check it locally with `npm test --prefix app -- --coverage`; new behaviour comes with tests, so the threshold only moves up.
+
 ## Pull Requests
 
 - The PR title is a Conventional Commit, because PRs are squash-merged and the title becomes the commit message.
-- `App lint, typecheck, and unit tests` must pass before merging.
+- `App lint, typecheck, and unit tests` (including the coverage threshold) and `CodeQL` must pass before merging.
 - A new or changed user journey is added to the [test-case catalogue](docs/test-cases/) so all three suites stay traceable to it.
