@@ -39,7 +39,15 @@ jobs:
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
 
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "system-images;android-35;google_apis;x86_64"
+        run: |
+          for attempt in 1 2 3; do
+            if sdkmanager "platforms;android-35" "build-tools;35.0.0" "system-images;android-35;google_apis;x86_64"; then
+              exit 0
+            fi
+            echo "::warning title=Android SDK::sdkmanager failed on attempt $attempt, retrying in 20 seconds"
+            sleep 20
+          done
+          exit 1
 
       - name: Install app dependencies
         working-directory: app
@@ -54,34 +62,6 @@ jobs:
             exit 1
           fi
 
-      - name: Create Espresso runner script
-        run: |
-          cat > /tmp/run-espresso-tests.sh << 'EOF'
-          #!/usr/bin/env bash
-          set -eo pipefail
-
-          echo "Waiting for the package manager..."
-          DEADLINE=$(( $(date +%s) + 120 ))
-          until adb shell pm list packages 2>/dev/null | grep -q "^package:"; do
-            if [ "$(date +%s)" -ge "$DEADLINE" ]; then
-              echo "Package manager still not ready after 120s — continuing anyway"
-              break
-            fi
-            sleep 3
-          done
-
-          adb shell input keyevent KEYCODE_WAKEUP 2>/dev/null || true
-          adb shell wm dismiss-keyguard 2>/dev/null || true
-
-          adb shell wm size 1280x2856 2>/dev/null || true
-          adb shell wm density 480 2>/dev/null || true
-          echo "Screen: $(adb shell wm size | tail -1) / $(adb shell wm density | tail -1)"
-
-          cd "$GITHUB_WORKSPACE/app/android"
-          ./gradlew :app:connectedAndroidTest -PreactNativeArchitectures=x86_64 --console=plain
-          EOF
-          chmod +x /tmp/run-espresso-tests.sh
-
       - name: Run Espresso suite on Android emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
@@ -93,7 +73,7 @@ jobs:
           emulator-boot-timeout: 900
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -memory 4096
           disable-animations: true
-          script: bash /tmp/run-espresso-tests.sh
+          script: bash .github/scripts/run-espresso-suite.sh
 
       - name: Upload HTML report
         if: always()
