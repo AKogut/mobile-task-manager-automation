@@ -238,12 +238,16 @@ failure is retried automatically. The exit code is the source of truth: it is `0
 only if every test ultimately passes.
 
 **CI stops with "Unable to find a device matching the provided destination specifier".**
-A runner can host several iOS runtimes, and an iPhone on a runtime the active
-Xcode cannot run is still listed by `simctl`, but rejected by `xcodebuild`. CI
-therefore picks the simulator from the _Available_ section of
-`xcodebuild -showdestinations` — Xcode's own eligibility check — through
+On a freshly started runner, xcodebuild can see no simulator at all for a while:
+`-showdestinations` lists only the "Any iOS Simulator Device" placeholder, even
+though `simctl` already lists — and can boot — the device, because the simulator
+runtimes (mounted disk images since Xcode 15) are not visible to it yet. CI
+therefore warms up CoreSimulator, polls `xcodebuild -showdestinations` until a
+real simulator appears, and picks from its _Available_ section — Xcode's own
+eligibility check — through
 [`scripts/select-simulator.rb`](scripts/select-simulator.rb), preferring the
-iPhone 17 Pro Max and the newest runtime, and logs the choice.
+iPhone 17 Pro Max and the newest runtime. `run-tests.sh` gives xcodebuild 120 s
+to find the device (`IOS_TEST_DESTINATION_TIMEOUT`) instead of its 30 s default.
 
 **"The test runner failed to initialize for UI testing (Timed out while loading Accessibility)".**
 On a freshly booted simulator the runner can time out before a single test
