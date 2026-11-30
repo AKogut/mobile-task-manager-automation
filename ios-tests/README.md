@@ -249,6 +249,15 @@ the field, types one character at a time, verifies the field value (length only,
 for masked fields), and retries up to three times. CRUD tests avoid the login
 form altogether via the seeded session described above.
 
+**A form submit or option tap does nothing, mostly on CI.**
+With the keyboard open, `KeyboardAvoidingView` and the auto-scrolling multiline
+description keep moving the form, so a tap computed against one layout can land
+after the next — the log shows the tap, then the details screen or the
+validation error never appears. `TaskFormScreen` therefore dismisses the
+keyboard before it taps a priority, a quick date or the submit button, by
+tapping the form title: a plain `Text`, which the form's
+`keyboardShouldPersistTaps="handled"` treats as a tap outside any control.
+
 **A test fails intermittently.**
 `run-tests.sh` runs `xcodebuild` with `-retry-tests-on-failure -test-iterations 3`,
 Xcode's built-in retry mechanism for flaky UI tests, so a single transient
