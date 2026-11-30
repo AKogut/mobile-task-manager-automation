@@ -39,6 +39,7 @@ struct TaskFormScreen {
   }
 
   func selectPriority(_ value: String) {
+    dismissKeyboard()
     app.element(withId: TestIds.testIdForPriority(value)).tap()
   }
 
@@ -61,11 +62,22 @@ struct TaskFormScreen {
   }
 
   func selectQuickDate(_ option: String) {
+    dismissKeyboard()
     app.element(withId: TestIds.testIdForDueDateOption(option)).tap()
   }
 
   func submit() {
+    dismissKeyboard()
     submitButton.tap()
+  }
+
+  private func dismissKeyboard() {
+    let keyboard = app.keyboards.firstMatch
+    guard keyboard.exists else {
+      return
+    }
+    formTitle.tap()
+    _ = keyboard.waitForNonExistence(timeout: 5)
   }
 
   func tapBack() {
