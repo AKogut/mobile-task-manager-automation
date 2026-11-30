@@ -296,6 +296,33 @@ describe('task screen flows', () => {
     });
   });
 
+  it('offers a way out when the task to edit no longer exists', async () => {
+    const renderer = await renderWithAct(
+      <EditTaskScreen
+        navigation={baseNavigation}
+        route={{ params: { taskId: 'deleted-task' } } as never}
+      />,
+    );
+    const root = renderer.root;
+
+    expect(
+      root.findAll(node => getChildren(node) === 'Task not found').length,
+    ).toBeGreaterThan(0);
+    expect(
+      root.findAllByProps({ testID: TestIds.taskTitleInput }),
+    ).toHaveLength(0);
+
+    act(() => {
+      press(root.findByProps({ accessibilityLabel: 'Go back' }));
+    });
+    expect(mockGoBack).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      press(root.findByProps({ accessibilityLabel: 'Go to home screen' }));
+    });
+    expect(mockPopTo).toHaveBeenCalledWith('Main');
+  });
+
   it('marks a task complete and deletes it from details', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert');
     useTaskStore.setState({ tasks: [sampleTasks[0]!] });
