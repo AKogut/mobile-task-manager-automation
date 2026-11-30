@@ -46,12 +46,21 @@ jobs:
         with:
           distribution: temurin
           java-version-file: .java-version
+          cache: gradle
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
 
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "system-images;android-35;google_apis;x86_64"
+        run: |
+          for attempt in 1 2 3; do
+            if sdkmanager "platforms;android-35" "build-tools;35.0.0" "system-images;android-35;google_apis;x86_64"; then
+              exit 0
+            fi
+            echo "::warning title=Android SDK::sdkmanager failed on attempt $attempt, retrying in 20 seconds"
+            sleep 20
+          done
+          exit 1
 
       - name: Install app dependencies
         working-directory: app
@@ -93,8 +102,8 @@ jobs:
             sleep 3
           done
           echo "Package manager ready."
-          adb -s emulator-5554 shell input keyevent KEYCODE_WAKEUP 2>/dev/null || true
           adb -s emulator-5554 shell wm density 320 2>/dev/null || true
+          bash "$GITHUB_WORKSPACE/.github/scripts/prepare-android-emulator.sh"
 
           cd "$GITHUB_WORKSPACE/appium-tests"
           node_modules/.bin/appium --log "$GITHUB_WORKSPACE/appium-android.log" &
@@ -166,7 +175,7 @@ jobs:
           cache-dependency-path: app/package-lock.json
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
+        uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
         with:
           ruby-version: '3.2.2'
           bundler-cache: true

@@ -5,10 +5,10 @@ module.exports = {
   coverageReporters: ['text-summary', 'json-summary', 'lcov'],
   coverageThreshold: {
     global: {
-      statements: 64,
-      branches: 52,
-      functions: 62,
-      lines: 65,
+      statements: 89,
+      branches: 74,
+      functions: 83,
+      lines: 90,
     },
   },
 };
