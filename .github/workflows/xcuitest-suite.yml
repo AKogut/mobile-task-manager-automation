@@ -43,13 +43,22 @@ jobs:
 
       - name: Select and boot iOS simulator
         run: |
-          xcodebuild -showdestinations \
-            -workspace app/ios/MobileTaskManager.xcworkspace \
-            -scheme MobileTaskManager > xcode-destinations.txt
-          SIM_UDID=$(ruby ios-tests/scripts/select-simulator.rb < xcode-destinations.txt)
+          xcrun simctl list devices available > /dev/null
+          SIM_UDID=""
+          for attempt in 1 2 3 4 5 6 7 8; do
+            xcodebuild -showdestinations \
+              -workspace app/ios/MobileTaskManager.xcworkspace \
+              -scheme MobileTaskManager > xcode-destinations.txt
+            SIM_UDID=$(ruby ios-tests/scripts/select-simulator.rb < xcode-destinations.txt)
+            [ -n "$SIM_UDID" ] && break
+            echo "xcodebuild lists no simulator yet (attempt $attempt of 8); waiting for the simulator runtimes to become available"
+            sleep 15
+          done
           if [ -z "$SIM_UDID" ]; then
             echo 'No eligible iPhone simulator found' >&2
             cat xcode-destinations.txt >&2
+            xcrun simctl runtime list >&2 || true
+            xcrun simctl list devices available >&2
             exit 1
           fi
           echo "Selected simulator: $(grep -m1 "$SIM_UDID" xcode-destinations.txt | xargs)"
