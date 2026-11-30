@@ -4,6 +4,8 @@
 [![React Native](https://img.shields.io/badge/React%20Native-0.85-61DAFB?logo=react&logoColor=black)](./app)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](./app/tsconfig.json)
 [![Nightly E2E](https://github.com/AKogut/mobile-task-manager-automation/actions/workflows/nightly-e2e.yml/badge.svg)](https://github.com/AKogut/mobile-task-manager-automation/actions/workflows/nightly-e2e.yml)
+[![CodeQL](https://github.com/AKogut/mobile-task-manager-automation/actions/workflows/codeql.yml/badge.svg)](https://github.com/AKogut/mobile-task-manager-automation/actions/workflows/codeql.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fakogut.github.io%2Fmobile-task-manager-automation%2Fcoverage%2Fbadge.json)](https://akogut.github.io/mobile-task-manager-automation/coverage/)
 [![E2E report](https://img.shields.io/badge/E2E%20report-live-8A2BE2?logo=githubpages&logoColor=white)](https://akogut.github.io/mobile-task-manager-automation/)
 [![Flakemetry](https://img.shields.io/endpoint?url=https%3A%2F%2Fakogut.github.io%2Fflakemetry%2Fdemo%2Fmobile%2Fhealth.json)](https://akogut.github.io/flakemetry/demo/mobile/flaky.html)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
@@ -30,7 +32,7 @@
 - **The same journeys, three runtimes.** A WebDriver driver (Appium) and each platform's own test runtime (XCUITest, Espresso) validate identical flows, making their trade-offs directly comparable.
 - **One nightly pipeline** orchestrates all four drivers and publishes a single aggregated [live report](https://akogut.github.io/mobile-task-manager-automation/) to GitHub Pages.
 - **Engineering depth, not just green checks.** Launch-argument state seeding cut the heaviest test setup by ~78%; CI failures were root-caused (ABI mismatches, emulator geometry, runner timeouts) rather than papered over.
-- **Strict quality gates** — TypeScript strict mode, ESLint, Prettier, and unit tests enforced on every commit and PR.
+- **Strict quality gates** — TypeScript strict mode, ESLint, Prettier, Jest unit tests with an enforced [coverage](https://akogut.github.io/mobile-task-manager-automation/coverage/) threshold, and CodeQL code scanning on every pull request.
 
 ## Tech stack
 
@@ -126,15 +128,16 @@ npm run android
 
 ## Development workflow
 
-| Command                | Description                     |
-| ---------------------- | ------------------------------- |
-| `npm run lint`         | ESLint for the React Native app |
-| `npm run typecheck`    | TypeScript strict check         |
-| `npm run format`       | Prettier write                  |
-| `npm run format:check` | Prettier check (CI)             |
-| `npm run app:test`     | Jest unit tests                 |
+| Command                               | Description                                                   |
+| ------------------------------------- | ------------------------------------------------------------- |
+| `npm run lint`                        | ESLint for the React Native app                               |
+| `npm run typecheck`                   | TypeScript strict check                                       |
+| `npm run format`                      | Prettier write                                                |
+| `npm run format:check`                | Prettier check (CI)                                           |
+| `npm run app:test`                    | Jest unit tests                                               |
+| `npm test --prefix app -- --coverage` | Jest with the coverage report (`app/coverage/`) and threshold |
 
-**Git hooks** (Husky + lint-staged) run ESLint and Prettier on staged files before each commit.
+**Git hooks** (Husky + lint-staged) run ESLint and Prettier on staged files before each commit; the pre-push hook runs lint, typecheck and the unit tests.
 
 ## Test automation
 
@@ -165,10 +168,12 @@ GitHub Pages, with a card per driver:
 - [Appium Android](https://akogut.github.io/mobile-task-manager-automation/android/) — Allure
 - [Native iOS](https://akogut.github.io/mobile-task-manager-automation/ios-native/) — XCUITest
 - [Native Android](https://akogut.github.io/mobile-task-manager-automation/android-native/) — Espresso
+- [Unit coverage](https://akogut.github.io/mobile-task-manager-automation/coverage/) — Jest
 
 The suite workflows are reusable (`workflow_call`) and can also be dispatched
 on demand; only the nightly orchestrator publishes Pages, so per-suite runs
-never clobber the shared site.
+never clobber the shared site. The report is published even when a suite
+fails, so a red run still shows exactly what broke.
 
 ### Run locally
 

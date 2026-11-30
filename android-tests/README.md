@@ -210,6 +210,16 @@ npm run android:test
 adb shell wm size reset && adb shell wm density reset
 ```
 
+**Every test that opens the app fails with `RootViewWithoutFocusException`**
+When all the Activity tests fail with `has-window-focus=false` while the Activity-free smoke test passes, the emulator session is at fault, not the tests: another window — typically a crash or ANR dialog on a slow, software-rendered emulator — holds focus for the whole session. Two nightly runs failed 62 of 63 tests this way.
+
+CI prepares the emulator before testing with [`prepare-android-emulator.sh`](../.github/scripts/prepare-android-emulator.sh): it hides crash and ANR dialogs, keeps the screen on, wakes and unlocks the device, closes system dialogs and waits for the launcher to hold focus, logging `mCurrentFocus`. If every failure in a run is still `RootViewWithoutFocusException`, [`run-espresso-suite.sh`](../.github/scripts/run-espresso-suite.sh) prepares the emulator again and reruns the suite once; any other failure fails the job as it is. To clear a stuck dialog on a local emulator:
+
+```bash
+adb shell settings put global hide_error_dialogs 1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+```
+
 **A text field is set but the app does not react**
 `replaceText` with the value the field already holds does not fire React Native's `onChangeText`, so state derived from it never updates. Type a genuinely different value, and assert the new value to prove the edit happened.
 
@@ -332,6 +342,13 @@ emulator through `reactivecircus/android-emulator-runner`, runs
 needed — and uploads Gradle's HTML report and the JUnit XML with per-test logcat
 as artifacts. Only the nightly orchestrator publishes Pages, so on-demand runs
 never clobber the shared report.
+
+Before Gradle runs, [`run-espresso-suite.sh`](../.github/scripts/run-espresso-suite.sh)
+pins the screen geometry and settles the emulator UI with the shared
+[`prepare-android-emulator.sh`](../.github/scripts/prepare-android-emulator.sh),
+which the Appium Android job runs too (see [Troubleshooting](#troubleshooting)).
+`sdkmanager` is retried when a download fails, and `actions/setup-java` restores
+Gradle's caches and wrapper, so a warm run does not depend on the plugin portal.
 
 CI also regenerates `TestIds.kt` and fails if it differs from the committed file.
 Without that check, editing `app/src/constants/testIds.ts` without regenerating
