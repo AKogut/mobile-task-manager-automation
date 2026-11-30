@@ -1,8 +1,8 @@
 import XCTest
 
 final class TaskEditUITests: UITestCase {
-  func test_TC_TASK_020_editFormIsPrePopulated() {
-    let details = createSampleTask()
+  func test_TC_TASK_020_editFormIsPrePopulated() throws {
+    let details = try openSampleTask()
     details.tapEdit()
 
     let form = TaskFormScreen(app: app)
@@ -15,8 +15,8 @@ final class TaskEditUITests: UITestCase {
     )
   }
 
-  func test_TC_TASK_021_editTitleAndSave() {
-    let details = createSampleTask()
+  func test_TC_TASK_021_editTitleAndSave() throws {
+    let details = try openSampleTask()
     details.tapEdit()
 
     let form = TaskFormScreen(app: app)
@@ -31,12 +31,11 @@ final class TaskEditUITests: UITestCase {
     XCTAssertEqual(details.title.label, "Updated task title")
   }
 
-  func test_TC_TASK_022_editPriorityAndSave() {
-    let details = createSampleTask(
+  func test_TC_TASK_022_editPriorityAndSave() throws {
+    let details = try openSampleTask(
       title: "Low priority task",
       description: "",
       priority: "low",
-      quickDate: "today",
     )
     details.tapEdit()
 
@@ -49,12 +48,11 @@ final class TaskEditUITests: UITestCase {
     XCTAssertEqual(details.priorityText.label, "High priority")
   }
 
-  func test_TC_TASK_023_editDescriptionAndSave() {
-    let details = createSampleTask(
+  func test_TC_TASK_023_editDescriptionAndSave() throws {
+    let details = try openSampleTask(
       title: "No description task",
       description: "",
       priority: "medium",
-      quickDate: "today",
     )
     details.tapEdit()
 
@@ -67,12 +65,11 @@ final class TaskEditUITests: UITestCase {
     XCTAssertEqual(details.descriptionText.label, "Added after creation")
   }
 
-  func test_TC_TASK_024_editedTaskReflectsInList() {
-    let details = createSampleTask(
+  func test_TC_TASK_024_editedTaskReflectsInList() throws {
+    let details = try openSampleTask(
       title: "Old title",
       description: "",
       priority: "high",
-      quickDate: "today",
     )
     details.tapEdit()
 
@@ -96,8 +93,8 @@ final class TaskEditUITests: UITestCase {
     )
   }
 
-  func test_TC_TASK_025_editBlockedWhenTitleCleared() {
-    let details = createSampleTask()
+  func test_TC_TASK_025_editBlockedWhenTitleCleared() throws {
+    let details = try openSampleTask()
     details.tapEdit()
 
     let form = TaskFormScreen(app: app)

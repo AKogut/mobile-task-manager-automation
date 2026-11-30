@@ -80,19 +80,36 @@ class UITestCase: XCTestCase {
   }
 
   @discardableResult
-  func createSampleTask(
+  func openSeededTask(
+    _ task: SeededTask,
+    file: StaticString = #filePath,
+    line: UInt = #line,
+  ) throws -> TaskDetailsScreen {
+    let home = try launchWithSeededTasks([task], file: file, line: line)
+    home.openTask(at: 0)
+
+    let details = TaskDetailsScreen(app: app)
+    XCTAssertTrue(
+      details.waitForScreen(),
+      "Expected the details of the seeded task.",
+      file: file,
+      line: line,
+    )
+    return details
+  }
+
+  @discardableResult
+  func openSampleTask(
     title: String = "Buy groceries",
     description: String = "Milk, eggs, and bread",
     priority: String = "high",
-    quickDate: String = "tomorrow",
-  ) -> TaskDetailsScreen {
-    let home = signInToHome()
-    return addTaskFromHome(
-      home,
-      title: title,
-      description: description,
-      priority: priority,
-      quickDate: quickDate,
+    file: StaticString = #filePath,
+    line: UInt = #line,
+  ) throws -> TaskDetailsScreen {
+    try openSeededTask(
+      SeededTask(title: title, description: description, priority: priority),
+      file: file,
+      line: line,
     )
   }
 

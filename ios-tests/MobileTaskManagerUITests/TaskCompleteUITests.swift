@@ -1,12 +1,11 @@
 import XCTest
 
 final class TaskCompleteUITests: UITestCase {
-  func test_TC_TASK_013_completeTaskFromDetails() {
-    let details = createSampleTask(
+  func test_TC_TASK_013_completeTaskFromDetails() throws {
+    let details = try openSampleTask(
       title: "Buy groceries",
       description: "",
       priority: "medium",
-      quickDate: "today",
     )
 
     XCTAssertEqual(details.statusText.label, "Open")
@@ -17,12 +16,11 @@ final class TaskCompleteUITests: UITestCase {
     XCTAssertEqual(details.completeButtonText(), "Reopen task")
   }
 
-  func test_TC_TASK_014_reopenTaskFromDetails() {
-    let details = createSampleTask(
+  func test_TC_TASK_014_reopenTaskFromDetails() throws {
+    let details = try openSampleTask(
       title: "Buy groceries",
       description: "",
       priority: "medium",
-      quickDate: "today",
     )
 
     details.tapComplete()
@@ -35,12 +33,11 @@ final class TaskCompleteUITests: UITestCase {
     XCTAssertEqual(details.completeButtonText(), "Complete task")
   }
 
-  func test_TC_TASK_015_completeTaskViaListCheckbox() {
-    let details = createSampleTask(
+  func test_TC_TASK_015_completeTaskViaListCheckbox() throws {
+    let details = try openSampleTask(
       title: "Buy groceries",
       description: "",
       priority: "medium",
-      quickDate: "today",
     )
     details.tapHome()
 
@@ -53,12 +50,11 @@ final class TaskCompleteUITests: UITestCase {
     XCTAssertEqual(home.taskTitle(at: 0).label, "Buy groceries")
   }
 
-  func test_TC_TASK_016_reopenTaskViaListCheckbox() {
-    let details = createSampleTask(
+  func test_TC_TASK_016_reopenTaskViaListCheckbox() throws {
+    let details = try openSampleTask(
       title: "Buy groceries",
       description: "",
       priority: "medium",
-      quickDate: "today",
     )
     details.tapHome()
 

@@ -32,7 +32,7 @@ final class NavigationUITests: UITestCase {
   }
 
   func test_TC_NAV_003_newTaskButtonOnTaskDetailsNavigatesToAddTask() throws {
-    let details = try openDetailsOfSampleTask()
+    let details = try openSeededTask(sampleTask)
 
     details.tapAddTask()
 
@@ -40,7 +40,7 @@ final class NavigationUITests: UITestCase {
   }
 
   func test_TC_NAV_004_editButtonOnTaskDetailsNavigatesToEditTask() throws {
-    let details = try openDetailsOfSampleTask()
+    let details = try openSeededTask(sampleTask)
 
     details.tapEdit()
 
@@ -54,7 +54,7 @@ final class NavigationUITests: UITestCase {
   }
 
   func test_TC_NAV_005_homeButtonOnTaskDetailsNavigatesToHome() throws {
-    let details = try openDetailsOfSampleTask()
+    let details = try openSeededTask(sampleTask)
     let home = HomeScreen(app: app)
     XCTAssertTrue(home.screen.waitForNonExistence(timeout: 10))
 
@@ -80,7 +80,7 @@ final class NavigationUITests: UITestCase {
   }
 
   func test_TC_NAV_007_savingEditedTaskNavigatesToTaskDetails() throws {
-    let details = try openDetailsOfSampleTask()
+    let details = try openSeededTask(sampleTask)
     details.tapEdit()
 
     let form = TaskFormScreen(app: app)
@@ -140,14 +140,6 @@ final class NavigationUITests: UITestCase {
     XCTAssertTrue(home.waitForTaskCompleted(at: 0, completed: true))
   }
 
-  private func openDetailsOfSampleTask() throws -> TaskDetailsScreen {
-    let home = try launchWithSeededTasks([sampleTask])
-    home.openTask(at: 0)
-
-    let details = TaskDetailsScreen(app: app)
-    XCTAssertTrue(details.waitForScreen())
-    return details
-  }
 
   private func assertEmptyAddTaskForm(
     file: StaticString = #filePath,
