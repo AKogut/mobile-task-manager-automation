@@ -9,12 +9,12 @@ permissions:
 
 jobs:
   build-android-apk:
-    name: Build Android debug APK
+    name: Build Android APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
     env:
-      APK_NAME: MobileTaskManager-debug.apk
+      APK_NAME: MobileTaskManager-android.apk
 
     steps:
       - name: Checkout repository
@@ -52,18 +52,25 @@ jobs:
         working-directory: app
         run: npm ci
 
-      - name: Build debug APK
+      - name: Build release APK
         working-directory: app/android
-        run: ./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a,x86_64
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
 
       - name: Prepare APK asset
         run: |
           mkdir -p release-assets
-          cp app/android/app/build/outputs/apk/debug/app-debug.apk "release-assets/${APK_NAME}"
+          cp app/android/app/build/outputs/apk/release/app-release.apk "release-assets/${APK_NAME}"
+
+      - name: Verify the JavaScript bundle is embedded
+        run: |
+          if ! unzip -l "release-assets/${APK_NAME}" | grep -q 'assets/index.android.bundle'; then
+            echo '::error title=Android APK::The APK has no assets/index.android.bundle, so it would need Metro to start.'
+            exit 1
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: android-debug-apk
+          name: android-apk
           path: release-assets/${{ env.APK_NAME }}
           if-no-files-found: error

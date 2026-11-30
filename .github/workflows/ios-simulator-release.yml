@@ -51,6 +51,7 @@ jobs:
             -configuration Debug \
             -sdk iphonesimulator \
             -derivedDataPath build/ios-simulator \
+            FORCE_BUNDLING=YES \
             CODE_SIGNING_ALLOWED=NO \
             build
 
@@ -59,6 +60,10 @@ jobs:
           mkdir -p release-assets
           APP_PATH="app/ios/build/ios-simulator/Build/Products/Debug-iphonesimulator/MobileTaskManager.app"
           test -d "${APP_PATH}"
+          if [ ! -f "${APP_PATH}/main.jsbundle" ]; then
+            echo '::error title=iOS Simulator app::The app has no main.jsbundle, so it would need Metro to start.'
+            exit 1
+          fi
           ditto -c -k --sequesterRsrc --keepParent "${APP_PATH}" "release-assets/${IOS_APP_ZIP}"
 
       - name: Upload iOS Simulator app artifact
