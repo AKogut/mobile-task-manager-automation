@@ -40,9 +40,25 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Unit tests
+      - name: Unit tests with coverage
         working-directory: app
-        run: npm test -- --runInBand
+        run: npm test -- --runInBand --coverage
+
+      - name: Coverage summary
+        if: always() && hashFiles('app/coverage/coverage-summary.json') != ''
+        working-directory: app
+        run: |
+          {
+            echo '### Unit test coverage'
+            echo
+            echo '| Metric | Covered | Total | % |'
+            echo '| --- | ---: | ---: | ---: |'
+            for metric in lines statements functions branches; do
+              jq -r --arg metric "$metric" \
+                '.total[$metric] | "| \($metric) | \(.covered) | \(.total) | \(.pct)% |"' \
+                coverage/coverage-summary.json
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
 
   appium-tests-quality:
     name: Appium tests lint and typecheck

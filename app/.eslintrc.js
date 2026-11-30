@@ -1,5 +1,5 @@
 module.exports = {
   root: true,
   extends: '@react-native',
-  ignorePatterns: ['android/**/build/', 'ios/build/'],
+  ignorePatterns: ['android/**/build/', 'ios/build/', 'coverage/'],
 };
