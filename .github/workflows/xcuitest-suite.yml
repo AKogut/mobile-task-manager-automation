@@ -85,8 +85,15 @@ jobs:
       - name: Generate HTML report
         if: always()
         continue-on-error: true
+        env:
+          XCHTMLREPORT_VERSION: 3.0.0
+          XCHTMLREPORT_SHA256: fedc1d45996c49210d8a657c18cd065311ef4c0ab59e492908452b1c11b5c843
         run: |
-          brew install xctesthtmlreport
+          curl -fsSL -o "$RUNNER_TEMP/xchtmlreport.zip" \
+            "https://github.com/XCTestHTMLReport/XCTestHTMLReport/releases/download/${XCHTMLREPORT_VERSION}/xchtmlreport-${XCHTMLREPORT_VERSION}.zip"
+          echo "${XCHTMLREPORT_SHA256}  $RUNNER_TEMP/xchtmlreport.zip" | shasum -a 256 -c -
+          unzip -q -o "$RUNNER_TEMP/xchtmlreport.zip" -d "$RUNNER_TEMP/xchtmlreport"
+          export PATH="$RUNNER_TEMP/xchtmlreport/release:$PATH"
           npm run ios:test:report
 
       - name: Upload HTML report
@@ -98,13 +105,21 @@ jobs:
           path: ios-tests/report.html
           retention-days: 7
 
-      - name: Upload xcresult bundle
+      - name: Archive xcresult bundles
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -d app/ios/build/uitests/Logs/Test ]; then
+            ditto -c -k --keepParent app/ios/build/uitests/Logs/Test xcuitest-xcresult.zip
+          fi
+
+      - name: Upload xcresult bundles
         if: always()
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: xcuitest-xcresult
-          path: app/ios/build/uitests/Logs/Test/*.xcresult
+          path: xcuitest-xcresult.zip
           retention-days: 7
 
       - name: Summarise the test results

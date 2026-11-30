@@ -165,7 +165,8 @@ xcodebuild test-without-building \
 
 A run writes an `.xcresult` bundle under the derived-data path. Turn the latest
 one into a standalone HTML report — a browsable test tree with per-test
-durations, pass/fail filtering, and the captured screenshots:
+durations, pass/fail filtering, and the screenshots and screen recordings of
+failed tests, inlined so the single file opens anywhere:
 
 ```sh
 brew install xctesthtmlreport   # once
@@ -173,8 +174,9 @@ npm run ios:test:report         # writes ios-tests/report.html
 ```
 
 `ios:test:report` uses the most recent `.xcresult` from the last run. On CI the
-**XCUITest iOS Tests** workflow generates the same report and uploads it (plus the
-raw `.xcresult`) as a downloadable artifact on every run.
+**XCUITest iOS Tests** workflow generates the same report with a pinned
+`xchtmlreport` release (verified by its SHA-256) and uploads it, plus the raw
+result bundles, as downloadable artifacts on every run.
 
 ## Clean, deterministic state
 
@@ -261,11 +263,19 @@ The streamed log is buffered and unreliable to read live. Trust the process exit
 code, and grep the completed log for `Executed N tests, with 0 failures` and
 `TEST EXECUTE SUCCEEDED`.
 
-**`xchtmlreport` produces no report.**
+**`xchtmlreport` produces no report, or flags it as incomplete.**
 `run-tests.sh report` builds the report from the most recent `.xcresult` under
-the derived-data `Logs/Test` directory; on CI the report step is
-`continue-on-error` so a reporting hiccup never fails the run. The raw
-`.xcresult` is always uploaded as an artifact.
+the derived-data `Logs/Test` directory. Since 3.0, `xchtmlreport` exits `3` when
+it wrote the report but could not read part of the bundle; the script keeps that
+report and prints a warning instead of discarding it. On CI the report step is
+`continue-on-error`, so a reporting hiccup never fails the run.
+
+**The `.xcresult` artifact is missing from a failed run.**
+When an element lookup fails, XCTest stores its debug description in a file
+named after the query — quotes included — and `actions/upload-artifact` rejects
+such file names, which once dropped the bundle from exactly the runs that needed
+it. CI therefore zips the result bundles (`xcuitest-xcresult.zip`) before
+uploading them.
 
 **Tests can't launch the app / hang on a blank screen.**
 The Debug build loads its JS bundle from Metro. Make sure Metro is running
@@ -355,6 +365,6 @@ The XCUITest logic is a reusable workflow
 `workflow_dispatch`). It picks an iPhone simulator the active Xcode supports
 (see [Troubleshooting](#troubleshooting)), boots it, builds the app with its JS
 bundle embedded (`FORCE_BUNDLING`, so no Metro is needed on CI), runs the suite
-via `npm run ios:test`, and uploads the HTML report and the raw `.xcresult`
-bundle as artifacts. Only the nightly orchestrator publishes Pages, so on-demand
+via `npm run ios:test`, and uploads the HTML report and the zipped `.xcresult`
+bundles as artifacts. Only the nightly orchestrator publishes Pages, so on-demand
 runs never clobber the shared report.

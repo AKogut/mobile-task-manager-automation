@@ -61,11 +61,22 @@ report() {
     echo "xchtmlreport not found — install it: brew install xctesthtmlreport" >&2
     exit 1
   fi
-  local out
+  local out status=0
   out=$(mktemp -d)
-  xchtmlreport -o "$out" "$bundle"
+  xchtmlreport -i -o "$out" "$bundle" || status=$?
+  if [ ! -f "$out/index.html" ]; then
+    rm -rf "$out"
+    echo "xchtmlreport wrote no report (exit $status)" >&2
+    exit 1
+  fi
   mv "$out/index.html" "$REPORT_HTML"
   rm -rf "$out"
+  if [ "$status" -eq 3 ]; then
+    echo "Report written to ios-tests/report.html, but xchtmlreport flagged parts of it as missing (exit 3)" >&2
+  elif [ "$status" -ne 0 ]; then
+    echo "xchtmlreport exited $status" >&2
+    exit "$status"
+  fi
   echo "Report written to ios-tests/report.html"
 }
 
