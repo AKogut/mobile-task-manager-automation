@@ -202,11 +202,27 @@ app.launchArguments = ["-uitest", "-uitest-authed"]
 
 `-uitest-authed` tells the app-side harness to seed the demo user's session
 directly into the auth store after storage is cleared, so the app boots straight
-into an authenticated state. `UITestCase.signInToHome()` (and therefore
-`createSampleTask()`) relaunches the app with this argument rather than typing
-credentials. The real login flow is still exercised end-to-end — but only where
-that is the behavior under test, in `AuthFlowUITests`, which continues to type
-credentials into the login form.
+into an authenticated state. `UITestCase.signInToHome()` relaunches the app with
+this argument rather than typing credentials. The real login flow is still
+exercised end-to-end — but only where that is the behavior under test, in
+`AuthFlowUITests`, which continues to type credentials into the login form.
+
+### Seeded tasks
+
+Tests that need existing tasks do not create them through the form either.
+`UITestCase.launchWithSeededTasks(_:)` JSON-encodes `SeededTask` values and
+passes them with one more argument:
+
+```swift
+app.launchArguments = ["-uitest", "-uitest-authed", "-uitest-tasks", json]
+```
+
+The harness writes them into the task store at launch, so the test starts on a
+populated Home screen; `openSeededTask(_:)` and `openSampleTask()` go one step
+further and open that task's details. The sort, filter, search, edit, completion
+and deletion suites start this way, as do six of the ten navigation tests.
+Creating a task through the form is the behavior under test in
+`TaskCreationUITests`, and stays there.
 
 ## Troubleshooting
 
@@ -296,8 +312,9 @@ launches `MobileTaskManager` as a separate process.
   (`LoginScreen.login(email:password:)`); tests never touch raw selectors.
 - **`UITestCase` base class.** Handles the shared launch with the `-uitest`
   reset argument and attaches a screenshot on any failure. Its
-  `signInToHome()` / `createSampleTask()` helpers relaunch with the
-  `-uitest-authed` seeded-session argument so CRUD tests bypass the login UI.
+  `signInToHome()`, `launchWithSeededTasks(_:)` and `openSampleTask()` helpers
+  relaunch with the seeded-session and seeded-task arguments, so tests bypass
+  the login UI and the task form unless those are what they test.
 - **Generated identifiers.** `TestIds.swift` is generated from the app's
   [`testIds.ts`](../app/src/constants/testIds.ts) (`npm run ios:test:testids`),
   so selectors never drift from the app. Re-run it whenever the app's testIDs

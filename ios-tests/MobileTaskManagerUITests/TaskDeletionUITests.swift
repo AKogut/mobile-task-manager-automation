@@ -1,8 +1,8 @@
 import XCTest
 
 final class TaskDeletionUITests: UITestCase {
-  func test_TC_TASK_017_deleteShowsConfirmationDialog() {
-    let details = createSampleTask()
+  func test_TC_TASK_017_deleteShowsConfirmationDialog() throws {
+    let details = try openSampleTask()
 
     XCTAssertTrue(
       details.openDeleteDialog(),
@@ -15,8 +15,8 @@ final class TaskDeletionUITests: UITestCase {
     details.cancelDeleteButton.tap()
   }
 
-  func test_TC_TASK_018_confirmingDeleteRemovesTask() {
-    let details = createSampleTask()
+  func test_TC_TASK_018_confirmingDeleteRemovesTask() throws {
+    let details = try openSampleTask()
     details.confirmDelete()
 
     let home = HomeScreen(app: app)
@@ -27,8 +27,8 @@ final class TaskDeletionUITests: UITestCase {
     )
   }
 
-  func test_TC_TASK_019_cancellingDeletePreservesTask() {
-    let details = createSampleTask()
+  func test_TC_TASK_019_cancellingDeletePreservesTask() throws {
+    let details = try openSampleTask()
     details.cancelDelete()
 
     XCTAssertTrue(details.screen.exists, "The task should remain on the details screen.")
