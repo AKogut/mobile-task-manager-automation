@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { AUTH_STORAGE_KEY, DEMO_CREDENTIALS } from '@/constants/auth';
 import { selectIsAuthenticated, useAuthStore } from '@/features/auth/authStore';
+import * as fakeAuthService from '@/features/auth/fakeAuthService';
 
 const initialAuthState = {
   user: null,
@@ -23,6 +24,10 @@ describe('authStore', () => {
   beforeEach(async () => {
     await AsyncStorage.clear();
     useAuthStore.setState(initialAuthState);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   it('logs in with valid credentials and marks the user authenticated', async () => {
@@ -77,5 +82,69 @@ describe('authStore', () => {
     expect(persistedState).toContain('demo-session-token');
     expect(persistedState).not.toContain('isSubmitting');
     expect(persistedState).not.toContain('authError');
+  });
+
+  it('clears a displayed auth error', async () => {
+    await useAuthStore
+      .getState()
+      .login(DEMO_CREDENTIALS.email, 'wrong-password');
+    expect(useAuthStore.getState().authError).not.toBeNull();
+
+    useAuthStore.getState().clearAuthError();
+
+    expect(useAuthStore.getState().authError).toBeNull();
+  });
+
+  it('flags the submission while the credentials are being checked', async () => {
+    const pendingLogin = useAuthStore
+      .getState()
+      .login(DEMO_CREDENTIALS.email, DEMO_CREDENTIALS.password);
+
+    expect(useAuthStore.getState().isSubmitting).toBe(true);
+
+    await pendingLogin;
+
+    expect(useAuthStore.getState().isSubmitting).toBe(false);
+  });
+
+  it('shows a generic message when the auth service fails without an Error', async () => {
+    jest
+      .spyOn(fakeAuthService, 'authenticate')
+      .mockRejectedValueOnce('network unavailable');
+
+    await useAuthStore
+      .getState()
+      .login(DEMO_CREDENTIALS.email, DEMO_CREDENTIALS.password);
+
+    const state = useAuthStore.getState();
+    expect(state.authError).toBe('Something went wrong. Please try again.');
+    expect(state.isSubmitting).toBe(false);
+    expect(selectIsAuthenticated(state)).toBe(false);
+  });
+
+  it('restores a persisted session and marks the store hydrated', async () => {
+    useAuthStore.setState({ ...initialAuthState, hasHydrated: false });
+    await AsyncStorage.setItem(
+      AUTH_STORAGE_KEY,
+      JSON.stringify({
+        state: {
+          user: {
+            id: 'returning-user',
+            email: 'returning@example.com',
+            name: 'Returning User',
+          },
+          token: 'persisted-token',
+        },
+        version: 0,
+      }),
+    );
+
+    await useAuthStore.persist.rehydrate();
+
+    const state = useAuthStore.getState();
+    expect(state.hasHydrated).toBe(true);
+    expect(state.user?.email).toBe('returning@example.com');
+    expect(state.token).toBe('persisted-token');
+    expect(selectIsAuthenticated(state)).toBe(true);
   });
 });
