@@ -43,34 +43,16 @@ jobs:
 
       - name: Select and boot iOS simulator
         run: |
-          SIM_UDID=$(xcrun simctl list devices available -j | python3 -c "
-          import sys, json
-          data = json.load(sys.stdin)
-          iphones = []
-          for runtime, devices in data['devices'].items():
-              if 'iOS' not in runtime:
-                  continue
-              for device in devices:
-                  if device.get('isAvailable') and device['name'].startswith('iPhone'):
-                      iphones.append(device)
-
-          def rank(device):
-              name = device['name']
-              if name == 'iPhone 17 Pro Max':
-                  return 0
-              if name.endswith('Pro Max'):
-                  return 1
-              if name.endswith('Pro'):
-                  return 2
-              return 3
-
-          iphones.sort(key=rank)
-          print(iphones[0]['udid'] if iphones else '')
-          ")
+          xcodebuild -showdestinations \
+            -workspace app/ios/MobileTaskManager.xcworkspace \
+            -scheme MobileTaskManager > xcode-destinations.txt
+          SIM_UDID=$(ruby ios-tests/scripts/select-simulator.rb < xcode-destinations.txt)
           if [ -z "$SIM_UDID" ]; then
-            echo 'No available iPhone simulator found' >&2
+            echo 'No eligible iPhone simulator found' >&2
+            cat xcode-destinations.txt >&2
             exit 1
           fi
+          echo "Selected simulator: $(grep -m1 "$SIM_UDID" xcode-destinations.txt | xargs)"
           echo "SIM_UDID=$SIM_UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$SIM_UDID" || true
           xcrun simctl bootstatus "$SIM_UDID" -b
@@ -79,7 +61,17 @@ jobs:
         env:
           IOS_TEST_DESTINATION: platform=iOS Simulator,id=${{ env.SIM_UDID }}
           IOS_TEST_EMBED_BUNDLE: 'YES'
-        run: npm run ios:test
+        run: |
+          set +e
+          npm run ios:test 2>&1 | tee xcuitest-run.log
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ] && grep -q 'failed to initialize for UI testing' xcuitest-run.log; then
+            echo '::warning title=XCUITest::The test runner failed to initialize on a cold simulator, so no test ran. Running the suite once more on the now warm simulator.'
+            npm run ios:test:run
+            exit 0
+          fi
+          exit "$status"
 
       - name: Generate HTML report
         if: always()
