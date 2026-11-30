@@ -14,6 +14,10 @@ The React Native app in `app/`, the three automation suites (`appium-tests/`, `i
 
 Only `main` is maintained.
 
+## Code scanning
+
+[CodeQL](.github/workflows/codeql.yml) analyses the TypeScript and JavaScript sources and the GitHub Actions workflows with the `security-extended` query suite on every pull request, on every push to `main`, and weekly. Findings are listed under **Security → Code scanning**.
+
 ## Dependency advisories
 
 Dependabot alerts and security updates are enabled. Version updates are proposed weekly for the three npm projects, the app's Ruby toolchain and the workflows. [`.github/dependabot.yml`](.github/dependabot.yml) records which upgrades are held back and why: React Native minors are migrations, not bumps.

@@ -38,7 +38,8 @@ flowchart TB
 
   subgraph CI["GitHub Actions"]
     Lint["Lint & typecheck"]
-    Unit["Jest unit tests"]
+    Unit["Jest unit tests + coverage"]
+    Scan["CodeQL scanning"]
     E2E["E2E on emulators"]
     Native["Native UI test jobs"]
   end
@@ -58,6 +59,8 @@ flowchart TB
   Lint --> AppLayer
   Lint --> Appium
   Unit --> AppLayer
+  Scan --> AppLayer
+  Scan --> Appium
   E2E --> Appium
   Native --> XCUITest
   Native --> Espresso
@@ -123,10 +126,25 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  PR["Pull request"] --> Quality["lint · typecheck · format"]
-  Quality --> AppBuild["Build app"]
-  AppBuild --> Tests["Jest + Appium + native UI"]
-  Tests --> Report["Artifacts & summaries"]
+  subgraph PR["Every pull request"]
+    Checks["Lint · typecheck<br/>Jest + coverage threshold"]
+    Scan["CodeQL code scanning"]
+  end
+
+  subgraph Nightly["Nightly E2E · 03:00 UTC"]
+    AppiumJobs["Appium iOS + Android"]
+    XCUI["XCUITest"]
+    Esp["Espresso"]
+    Cov["Unit coverage"]
+  end
+
+  AppiumJobs --> Aggregate["Aggregate reports"]
+  XCUI --> Aggregate
+  Esp --> Aggregate
+  Cov --> Aggregate
+  Aggregate --> Pages["GitHub Pages<br/>combined report"]
 ```
 
-Jobs run on GitHub-hosted macOS (iOS Simulator) and Linux (Android Emulator) runners. See the [workflows](../.github/workflows/) — per-suite reusable workflows plus a nightly orchestrator that publishes a combined report.
+Pull requests are gated on fast checks: lint, typecheck, the Jest suite with its coverage threshold, and CodeQL. The device suites run in the nightly orchestrator on GitHub-hosted macOS (iOS Simulator) and Linux (Android Emulator) runners, and each can also be dispatched on its own. The aggregate job publishes whatever results exist — a failing suite still lands in the report.
+
+The CI environment is pinned for reproducibility: every action by commit SHA, Node by `.nvmrc`, the Appium drivers by version, and the iOS Simulator chosen from the destinations the active Xcode actually supports. The emulator UI is settled before Android tests (crash and ANR dialogs hidden, focus confirmed on the launcher). Retries are reserved for infrastructure signatures — an XCUITest runner that never initialised, an Espresso session where no window ever received focus — never for ordinary test failures. See the [workflows](../.github/workflows/).
