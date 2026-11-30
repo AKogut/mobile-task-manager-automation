@@ -5,6 +5,7 @@ REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 WORKSPACE="$REPO_ROOT/app/ios/MobileTaskManager.xcworkspace"
 SCHEME="MobileTaskManager"
 DESTINATION="${IOS_TEST_DESTINATION:-platform=iOS Simulator,name=iPhone 17 Pro Max}"
+DESTINATION_TIMEOUT="${IOS_TEST_DESTINATION_TIMEOUT:-120}"
 DERIVED_DATA="$REPO_ROOT/app/ios/build/uitests"
 EMBED_BUNDLE="${IOS_TEST_EMBED_BUNDLE:-NO}"
 RESULT_BUNDLE="${IOS_TEST_RESULT_BUNDLE:-}"
@@ -28,6 +29,7 @@ build_for_testing() {
     -scheme "$SCHEME" \
     -sdk iphonesimulator \
     -destination "$DESTINATION" \
+    -destination-timeout "$DESTINATION_TIMEOUT" \
     -derivedDataPath "$DERIVED_DATA" \
     CODE_SIGNING_ALLOWED=NO \
     ${extra[@]+"${extra[@]}"}
@@ -41,6 +43,7 @@ test_without_building() {
     -workspace "$WORKSPACE" \
     -scheme "$SCHEME" \
     -destination "$DESTINATION" \
+    -destination-timeout "$DESTINATION_TIMEOUT" \
     -derivedDataPath "$DERIVED_DATA" \
     -retry-tests-on-failure \
     -test-iterations 3 \
