@@ -51,7 +51,15 @@ jobs:
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
 
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "system-images;android-35;google_apis;x86_64"
+        run: |
+          for attempt in 1 2 3; do
+            if sdkmanager "platforms;android-35" "build-tools;35.0.0" "system-images;android-35;google_apis;x86_64"; then
+              exit 0
+            fi
+            echo "::warning title=Android SDK::sdkmanager failed on attempt $attempt, retrying in 20 seconds"
+            sleep 20
+          done
+          exit 1
 
       - name: Install app dependencies
         working-directory: app
@@ -93,8 +101,8 @@ jobs:
             sleep 3
           done
           echo "Package manager ready."
-          adb -s emulator-5554 shell input keyevent KEYCODE_WAKEUP 2>/dev/null || true
           adb -s emulator-5554 shell wm density 320 2>/dev/null || true
+          bash "$GITHUB_WORKSPACE/.github/scripts/prepare-android-emulator.sh"
 
           cd "$GITHUB_WORKSPACE/appium-tests"
           node_modules/.bin/appium --log "$GITHUB_WORKSPACE/appium-android.log" &
