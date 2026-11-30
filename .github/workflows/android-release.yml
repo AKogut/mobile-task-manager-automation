@@ -1,18 +1,17 @@
-name: Android APK Release
+name: Android APK build
 
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - 'v*'
+  workflow_call:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-android-apk:
     name: Build Android debug APK
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     env:
       APK_NAME: MobileTaskManager-debug.apk
@@ -40,11 +39,14 @@ jobs:
 
       - name: Install Android SDK packages
         run: |
-          sdkmanager \
-            "platforms;android-36" \
-            "build-tools;36.0.0" \
-            "ndk;27.1.12297006" \
-            "cmake;3.22.1"
+          for attempt in 1 2 3; do
+            if sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.22.1"; then
+              exit 0
+            fi
+            echo "::warning title=Android SDK::sdkmanager failed on attempt $attempt, retrying in 20 seconds"
+            sleep 20
+          done
+          exit 1
 
       - name: Install app dependencies
         working-directory: app
@@ -64,10 +66,4 @@ jobs:
         with:
           name: android-debug-apk
           path: release-assets/${{ env.APK_NAME }}
-
-      - name: Attach APK to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
-        with:
-          files: release-assets/${{ env.APK_NAME }}
-          generate_release_notes: true
+          if-no-files-found: error
