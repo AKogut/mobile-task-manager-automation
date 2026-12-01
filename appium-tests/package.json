@@ -21,7 +21,7 @@
     "webdriverio": "^10.2.0"
   },
   "devDependencies": {
-    "@flakemetry/wdio-reporter": "^0.1.0",
+    "@flakemetry/wdio-reporter": "^0.1.1",
     "@types/mocha": "^10.0.10",
     "@types/node": "^25.9.12",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
