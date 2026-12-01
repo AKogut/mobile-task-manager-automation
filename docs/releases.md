@@ -7,15 +7,19 @@ This project can publish downloadable mobile build artifacts through GitHub Rele
 Release workflows build:
 
 ```text
-MobileTaskManager-debug.apk
+MobileTaskManager-android.apk
 MobileTaskManager-ios-simulator.zip
 ```
 
 These artifacts are intended for local testing on Android emulators/devices and iOS Simulators.
 
+Both ship the JavaScript bundle inside the app, so they start **without Metro** or a checkout of this repository. Each build fails if the bundle is missing.
+
 They are not Play Store or App Store production builds.
 
-## Android Debug APK
+## Android APK
+
+The APK is the `release` build type: the JavaScript bundle is embedded and dev support is off, the same build the Appium Android suite runs against. It is signed with the Android debug keystore, so it installs on any emulator or device.
 
 The CI build includes these Android architectures:
 
@@ -31,19 +35,19 @@ From the repository root:
 
 ```bash
 cd app/android
-./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a,x86_64
+./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
 ```
 
 Output:
 
 ```text
-app/android/app/build/outputs/apk/debug/app-debug.apk
+app/android/app/build/outputs/apk/release/app-release.apk
 ```
 
 Install manually:
 
 ```bash
-adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/android/app/build/outputs/apk/release/app-release.apk
 ```
 
 ## iOS Simulator App
@@ -55,6 +59,8 @@ MobileTaskManager-ios-simulator.zip
 ```
 
 This artifact works only on **iOS Simulator**. It does not install on a physical iPhone.
+
+It is a Debug build with `FORCE_BUNDLING=YES`, as in the Appium iOS suite: the JavaScript bundle is embedded as `main.jsbundle`, which the app loads when no Metro server is running.
 
 ### Manual iOS Simulator Build
 
@@ -72,6 +78,7 @@ xcodebuild \
   -configuration Debug \
   -sdk iphonesimulator \
   -derivedDataPath build/ios-simulator \
+  FORCE_BUNDLING=YES \
   CODE_SIGNING_ALLOWED=NO \
   build
 ```
@@ -135,14 +142,16 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-GitHub Actions will:
+The tag starts the [`Release`](../.github/workflows/release.yml) workflow:
 
-1. Install Node.js from `.nvmrc` (22.12.0)
-2. Build the Android debug APK on Linux
-3. Build the iOS Simulator app on macOS
-4. Create/update the GitHub Release for the tag
-5. Attach `MobileTaskManager-debug.apk`
-6. Attach `MobileTaskManager-ios-simulator.zip`
+1. The Android APK (Linux) and the iOS Simulator app (macOS) build in parallel, with Node.js from `.nvmrc`.
+2. Once **both** builds succeed, a single job creates the GitHub Release for the tag and attaches:
+   - `MobileTaskManager-android.apk`
+   - `MobileTaskManager-ios-simulator.zip`
+   - `SHA256SUMS.txt`
+3. The release notes are generated from the merged pull requests, with Dependabot updates listed separately ([`.github/release.yml`](../.github/release.yml)).
+
+If either build fails, nothing is published. Re-running the failed jobs completes the same release; re-running the publish job replaces its assets.
 
 After the workflow finishes, open:
 
@@ -150,21 +159,18 @@ After the workflow finishes, open:
 GitHub > Releases > v0.1.0 > Assets
 ```
 
-Download the needed artifact:
+Verify a download against the published checksums:
 
-```text
-MobileTaskManager-debug.apk
-MobileTaskManager-ios-simulator.zip
+```bash
+shasum -a 256 -c SHA256SUMS.txt --ignore-missing
 ```
 
 ## Manual Workflow Run
 
-You can also run the workflow without creating a tag:
+You can build the assets without creating a tag:
 
-Use either workflow:
-
-- `Android APK Release`
-- `iOS Simulator App Release`
+- `Release` builds both and writes their checksums to the run summary, but publishes nothing unless it runs on a tag.
+- `Android APK build` and `iOS Simulator app build` each build one asset.
 
 Manual runs upload artifacts under:
 
@@ -172,7 +178,7 @@ Manual runs upload artifacts under:
 GitHub > Actions > workflow run > Artifacts
 ```
 
-Use a tag when you want the APK attached to the public Releases page.
+Use a tag when you want the assets attached to the public Releases page.
 
 ## Versioning Convention
 
@@ -192,8 +198,9 @@ Use:
 
 ## Notes
 
-- Debug APKs are signed with the default Android debug keystore.
+- The APK is signed with the default Android debug keystore.
 - Do not use this APK for Play Store distribution.
+- Releases up to v3.2.0 published Debug builds without the bundle — `MobileTaskManager-debug.apk` and a Simulator app — which needed Metro to start.
 - iOS Simulator `.app` bundles do not require code signing.
 - Physical iPhone builds require Apple signing certificates and provisioning profiles.
 - Production Android APK/AAB and iOS IPA workflows should be added later with proper signing secrets in GitHub Actions.

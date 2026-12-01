@@ -143,8 +143,18 @@ flowchart LR
   Esp --> Aggregate
   Cov --> Aggregate
   Aggregate --> Pages["GitHub Pages<br/>combined report"]
+
+  subgraph Release["Version tag v*"]
+    Apk["Android debug APK"]
+    SimApp["iOS Simulator app"]
+  end
+
+  Apk --> Publish["GitHub Release<br/>assets + SHA256SUMS"]
+  SimApp --> Publish
 ```
 
 Pull requests are gated on fast checks: lint, typecheck, the Jest suite with its coverage threshold, and CodeQL. The device suites run in the nightly orchestrator on GitHub-hosted macOS (iOS Simulator) and Linux (Android Emulator) runners, and each can also be dispatched on its own. The aggregate job publishes whatever results exist — a failing suite still lands in the report.
+
+A version tag runs the release orchestrator: both builds run in parallel, and a single job publishes the GitHub Release only once both have succeeded, with checksums and notes generated from the merged pull requests. See [releases](./releases.md).
 
 The CI environment is pinned for reproducibility: every action by commit SHA, Node by `.nvmrc`, the Appium drivers by version, and the iOS Simulator chosen from the destinations the active Xcode actually lists, once its runtimes have become visible on the runner. The emulator UI is settled before Android tests (crash and ANR dialogs hidden, focus confirmed on the launcher). Retries are reserved for infrastructure signatures — an XCUITest runner that never initialised, an Espresso session where no window ever received focus — never for ordinary test failures. See the [workflows](../.github/workflows/).
