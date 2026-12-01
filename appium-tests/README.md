@@ -3,7 +3,8 @@
 Cross-platform end-to-end automation for the Mobile Task Manager app, written
 in TypeScript with **Appium 3**, **WebdriverIO 10**, and **Mocha**. The same
 specs run unchanged on **iOS (XCUITest)** and **Android (UiAutomator2)**, and
-each platform produces its own isolated Allure report.
+each platform produces its own isolated Allure report and its own
+[Flakemetry](https://github.com/AKogut/flakemetry) results.
 
 ## Coverage
 
@@ -90,14 +91,40 @@ npm run report:open:android # open it
 A screenshot is captured automatically on every test failure and stored under
 `screenshots/<platform>/`.
 
+### Flakemetry results
+
+[`@flakemetry/wdio-reporter`](https://www.npmjs.com/package/@flakemetry/wdio-reporter)
+runs beside the spec and Allure reporters. It records every attempt of every
+test, so a test rescued by a retry reads as flaky rather than green, and turns
+each WebdriverIO command into a span, so every test has a trace of what it did
+on the device. It writes nothing unless told where:
+
+| Variable                 | Effect                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `FLAKEMETRY_OUTPUT_FILE` | Each worker writes its batch beside this path, with its worker id in the name: `flakemetry-results-0-0.json` |
+| `FLAKEMETRY_VARIANT`     | The runner, `appium-android` or `appium-ios`, so the two platforms keep separate histories of a test         |
+
+CI sets both, and no endpoint or token, so the reporter only writes files and
+never affects a test's outcome:
+
+```text
+flakemetry-results/ios/flakemetry-results-<worker>.json
+flakemetry-results/android/flakemetry-results-<worker>.json
+```
+
+`rootDir` is this directory, so a spec is named `src/tests/...`, as Allure names
+it, and a test keeps one identity whichever of the two Flakemetry reads.
+
 ### Continuous integration
 
 The suite ships as a reusable workflow, [`appium-suite.yml`](../.github/workflows/appium-suite.yml)
 (`workflow_call`), invoked two ways:
 
 - **On demand** — [`appium-tests.yml`](../.github/workflows/appium-tests.yml)
-  (`workflow_dispatch`, choosing iOS, Android, or both). This run uploads Allure
-  results as artifacts but does **not** publish to Pages.
+  (`workflow_dispatch`, choosing iOS, Android, or both). This run uploads the
+  Allure results and the Flakemetry results as artifacts
+  (`allure-results-<platform>`, `flakemetry-results-<platform>`) but does
+  **not** publish to Pages.
 - **Nightly** — the repo-wide [`nightly-e2e.yml`](../.github/workflows/nightly-e2e.yml)
   orchestrator (03:00 UTC) runs every suite and publishes a **single combined**
   report to GitHub Pages, where the Appium runs appear under the shared iOS and

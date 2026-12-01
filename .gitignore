@@ -52,6 +52,7 @@ appium-tests/logs/
 appium-tests/screenshots/
 appium-tests/allure-results/
 appium-tests/allure-report/
+appium-tests/flakemetry-results/
 
 # Misc
 *.pem

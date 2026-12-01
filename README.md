@@ -175,6 +175,13 @@ on demand; only the nightly orchestrator publishes Pages, so per-suite runs
 never clobber the shared site. The report is published even when a suite
 fails, so a red run still shows exactly what broke.
 
+Beside the Allure results, the Appium jobs upload what
+[`@flakemetry/wdio-reporter`](https://www.npmjs.com/package/@flakemetry/wdio-reporter)
+writes: one batch per WebdriverIO worker, with every attempt of every test and
+a trace of the commands it sent to the device, as `flakemetry-results-android`
+and `flakemetry-results-ios`. The reporter needs no secret and only writes
+files.
+
 ### Run locally
 
 ```bash

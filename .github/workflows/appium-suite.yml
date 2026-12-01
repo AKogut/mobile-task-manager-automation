@@ -23,6 +23,8 @@ jobs:
       APPIUM_ANDROID_AVD: Nexus6_API_35
       APPIUM_ANDROID_DEVICE_NAME: emulator-5554
       APPIUM_ANDROID_APP_PATH: ${{ github.workspace }}/app/android/app/build/outputs/apk/release/app-release.apk
+      FLAKEMETRY_OUTPUT_FILE: ${{ github.workspace }}/appium-tests/flakemetry-results/android/flakemetry-results.json
+      FLAKEMETRY_VARIANT: appium-android
 
     steps:
       - name: Checkout
@@ -138,6 +140,15 @@ jobs:
           path: appium-tests/allure-results
           retention-days: 90
 
+      - name: Upload Flakemetry results
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flakemetry-results-android
+          path: appium-tests/flakemetry-results
+          retention-days: 90
+
       - name: Upload Appium log
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -162,6 +173,8 @@ jobs:
 
     env:
       APPIUM_IOS_APP_PATH: ${{ github.workspace }}/app/ios/build/Build/Products/Debug-iphonesimulator/MobileTaskManager.app
+      FLAKEMETRY_OUTPUT_FILE: ${{ github.workspace }}/appium-tests/flakemetry-results/ios/flakemetry-results.json
+      FLAKEMETRY_VARIANT: appium-ios
 
     steps:
       - name: Checkout
@@ -310,6 +323,15 @@ jobs:
         with:
           name: allure-results-ios
           path: appium-tests/allure-results
+          retention-days: 90
+
+      - name: Upload Flakemetry results
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flakemetry-results-ios
+          path: appium-tests/flakemetry-results
           retention-days: 90
 
       - name: Upload Appium log
