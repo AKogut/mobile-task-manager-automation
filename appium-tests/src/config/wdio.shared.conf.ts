@@ -53,7 +53,9 @@ export function createSharedConfig({
           disableWebdriverScreenshotsReporting: false,
         },
       ],
+      '@flakemetry/wdio-reporter',
     ],
+    rootDir: path.resolve(__dirname, '../..'),
     specs: [path.resolve(__dirname, '../tests/**/*.spec.ts')],
     maxInstances: 1,
     // wdio 10 makes `$` throw when a selector matches several elements. Keep
