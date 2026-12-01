@@ -1,7 +1,7 @@
 # Mobile Task Manager Automation
 
 [![Node](https://img.shields.io/badge/node-22.23-339933?logo=node.js&logoColor=white)](./.nvmrc)
-[![React Native](https://img.shields.io/badge/React%20Native-0.85-61DAFB?logo=react&logoColor=black)](./app)
+[![React Native](https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=black)](./app)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](./app/tsconfig.json)
 [![Nightly E2E](https://github.com/AKogut/mobile-task-manager-automation/actions/workflows/nightly-e2e.yml/badge.svg)](https://github.com/AKogut/mobile-task-manager-automation/actions/workflows/nightly-e2e.yml)
 [![CodeQL](https://github.com/AKogut/mobile-task-manager-automation/actions/workflows/codeql.yml/badge.svg)](https://github.com/AKogut/mobile-task-manager-automation/actions/workflows/codeql.yml)

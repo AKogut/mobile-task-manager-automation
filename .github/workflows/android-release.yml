@@ -40,7 +40,7 @@ jobs:
       - name: Install Android SDK packages
         run: |
           for attempt in 1 2 3; do
-            if sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.22.1"; then
+            if sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1"; then
               exit 0
             fi
             echo "::warning title=Android SDK::sdkmanager failed on attempt $attempt, retrying in 20 seconds"
