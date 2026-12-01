@@ -1,13 +1,13 @@
 # Task Manager — React Native App
 
-React Native 0.85 task manager for iOS and Android, written in TypeScript.
+React Native 0.88 task manager for iOS and Android, written in TypeScript.
 Built as the app under test for the Appium, XCUITest, and Espresso automation suites in this repository.
 
 ## Stack
 
 | Layer       | Library                                       |
 | ----------- | --------------------------------------------- |
-| Framework   | React Native 0.85, React 19                   |
+| Framework   | React Native 0.88, React 19                   |
 | Language    | TypeScript (strict)                           |
 | Navigation  | React Navigation 7 — native stack             |
 | State       | Zustand 5                                     |
