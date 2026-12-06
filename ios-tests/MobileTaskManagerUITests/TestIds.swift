@@ -50,7 +50,6 @@ enum TestIds {
   static let mainHeroUpNextTitle = "main-hero-up-next-title"
   static let mainHeroUpNextMeta = "main-hero-up-next-meta"
   static let mainSectionTitle = "main-section-title"
-  static let taskListSection = "task-list-section"
   static let taskListTitle = "task-list-title"
   static let taskEmptyStateCard = "task-empty-state-card"
   static let taskEmptyStateTitle = "task-empty-state-title"
@@ -100,7 +99,6 @@ enum TestIds {
   static let demoCredentialsEmail = "demo-credentials-email"
   static let demoCredentialsPassword = "demo-credentials-password"
 
-  static func testIdForFeature(_ index: Int) -> String { "main-feature-row-\(index)" }
   static func testIdForTask(_ index: Int) -> String { "task-list-item-\(index)" }
   static func testIdForPriority(_ priority: String) -> String { "task-priority-option-\(priority)" }
   static func testIdForDueDateOption(_ option: String) -> String { "task-due-date-quick-option-\(option)" }

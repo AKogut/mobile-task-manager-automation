@@ -52,7 +52,6 @@ object TestIds {
   const val mainHeroUpNextTitle = "main-hero-up-next-title"
   const val mainHeroUpNextMeta = "main-hero-up-next-meta"
   const val mainSectionTitle = "main-section-title"
-  const val taskListSection = "task-list-section"
   const val taskListTitle = "task-list-title"
   const val taskEmptyStateCard = "task-empty-state-card"
   const val taskEmptyStateTitle = "task-empty-state-title"
@@ -102,7 +101,6 @@ object TestIds {
   const val demoCredentialsEmail = "demo-credentials-email"
   const val demoCredentialsPassword = "demo-credentials-password"
 
-  fun testIdForFeature(index: Int): String = "main-feature-row-$index"
   fun testIdForTask(index: Int): String = "task-list-item-$index"
   fun testIdForPriority(priority: String): String = "task-priority-option-$priority"
   fun testIdForDueDateOption(option: String): String = "task-due-date-quick-option-$option"
