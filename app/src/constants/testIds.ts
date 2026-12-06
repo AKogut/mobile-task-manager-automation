@@ -50,7 +50,6 @@ export const TestIds = {
   mainHeroUpNextTitle: 'main-hero-up-next-title',
   mainHeroUpNextMeta: 'main-hero-up-next-meta',
   mainSectionTitle: 'main-section-title',
-  taskListSection: 'task-list-section',
   taskListTitle: 'task-list-title',
   taskEmptyStateCard: 'task-empty-state-card',
   taskEmptyStateTitle: 'task-empty-state-title',
@@ -100,10 +99,6 @@ export const TestIds = {
   demoCredentialsEmail: 'demo-credentials-email',
   demoCredentialsPassword: 'demo-credentials-password',
 } as const;
-
-export function testIdForFeature(index: number): string {
-  return `main-feature-row-${index}`;
-}
 
 export function testIdForTask(index: number): string {
   return `task-list-item-${index}`;
