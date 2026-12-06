@@ -44,6 +44,8 @@ TC-{AREA}-{NNN}
 
 Applicability and automation are distinct: a case may be cross-platform in scope while its **Automation** line records exactly which suites implement it today.
 
+A unit test, [`caseCatalogue.test.ts`](../../app/src/testing/__tests__/caseCatalogue.test.ts), reads this catalogue and the three suites on every pull request and fails when they disagree. Every case has exactly one **Automation** line, in one of two forms: `**Automation:** ✅ Appium — <spec file> · XCUITest — <class> · Espresso — <class>`, naming only the suites that implement the case, each with the spec file or the test class the case is in, or `**Automation:** Not automated`, optionally followed by ` — <reason>`. The test also checks that every case ID in a suite is in the catalogue once, and that the counts in the index below, in the root README and in `android-tests/README.md` are the ones it counted. When it fails, its message names the case or the count: change that line or number to what the suites implement.
+
 ---
 
 ## Test suite index

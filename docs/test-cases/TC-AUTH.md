@@ -37,6 +37,8 @@ Login, logout, session persistence, and form validation.
 - Home screen is visible (`main-screen`)
 - No error banner is shown
 
+**Automation:** ✅ Appium — auth.smoke.spec.ts · XCUITest — AuthFlowUITests · Espresso — AuthFlowTest
+
 ---
 
 ### TC-AUTH-002 — Login fails with incorrect password
@@ -70,6 +72,8 @@ Login, logout, session persistence, and form validation.
 - User remains on the Login screen (`login-screen`)
 - No navigation to Home screen occurs
 
+**Automation:** ✅ Appium — auth.negative.spec.ts · XCUITest — AuthFlowUITests · Espresso — AuthFlowTest
+
 ---
 
 ### TC-AUTH-003 — Login fails with unregistered email
@@ -100,6 +104,8 @@ Login, logout, session persistence, and form validation.
 - Auth error banner is visible (`auth-error-banner`)
 - User remains on the Login screen
 
+**Automation:** ✅ Appium — auth.negative.spec.ts · XCUITest — AuthFlowUITests · Espresso — AuthFlowTest
+
 ---
 
 ### TC-AUTH-004 — Login blocked with empty email field
@@ -124,6 +130,8 @@ Login, logout, session persistence, and form validation.
 - No network request is made
 - User remains on the Login screen
 
+**Automation:** ✅ Appium — auth.negative.spec.ts · XCUITest — AuthFlowUITests · Espresso — LoginScreenTest
+
 ---
 
 ### TC-AUTH-005 — Login blocked with empty password field
@@ -147,6 +155,8 @@ Login, logout, session persistence, and form validation.
 - Password validation error is displayed (`login-password-error`)
 - No network request is made
 - User remains on the Login screen
+
+**Automation:** ✅ Appium — auth.negative.spec.ts · XCUITest — AuthFlowUITests · Espresso — LoginScreenTest
 
 ---
 
@@ -179,6 +189,8 @@ Login, logout, session persistence, and form validation.
 - No network request is made
 - User remains on the Login screen
 
+**Automation:** ✅ Appium — auth.negative.spec.ts · XCUITest — AuthFlowUITests · Espresso — LoginScreenTest
+
 ---
 
 ### TC-AUTH-007 — Error banner disappears when user edits an input
@@ -201,6 +213,8 @@ Login, logout, session persistence, and form validation.
 
 - Auth error banner (`auth-error-banner`) is no longer visible
 
+**Automation:** ✅ Appium — auth.negative.spec.ts · XCUITest — AuthFlowUITests · Espresso — LoginScreenTest
+
 ---
 
 ### TC-AUTH-008 — Demo credentials card is visible on Login screen
@@ -222,6 +236,8 @@ Login, logout, session persistence, and form validation.
 - Demo credentials card is visible (`demo-credentials-card`)
 - Card displays `demo@example.com` (`demo-credentials-email`)
 - Card displays `Password123!` (`demo-credentials-password`)
+
+**Automation:** ✅ Appium — auth.negative.spec.ts · XCUITest — MobileTaskManagerUITests · Espresso — LoginScreenTest
 
 ---
 
@@ -247,6 +263,8 @@ Login, logout, session persistence, and form validation.
 - Login screen is displayed (`login-screen`)
 - Home screen is no longer accessible
 
+**Automation:** ✅ Appium — auth.smoke.spec.ts · XCUITest — AuthFlowUITests · Espresso — AuthFlowTest
+
 ---
 
 ### TC-AUTH-010 — Settings screen displays correct account info
@@ -269,6 +287,8 @@ Login, logout, session persistence, and form validation.
 - Settings screen is visible (`settings-screen`)
 - Account name is displayed (`settings-account-name`)
 - Account email displays `demo@example.com` (`settings-account-email`)
+
+**Automation:** ✅ Appium — auth.regression.spec.ts · XCUITest — AuthFlowUITests · Espresso — AuthFlowTest
 
 ---
 
@@ -293,6 +313,8 @@ Login, logout, session persistence, and form validation.
 - Login screen is not shown
 - `main-screen` is visible without requiring credentials
 
+**Automation:** ✅ Appium — auth.regression.spec.ts · XCUITest — AuthFlowUITests
+
 ---
 
 ### TC-AUTH-012 — Unauthenticated user lands on Login screen
@@ -313,6 +335,8 @@ Login, logout, session persistence, and form validation.
 
 - Login screen is displayed (`login-screen`)
 - Home screen is not shown
+
+**Automation:** ✅ Appium — auth.regression.spec.ts · XCUITest — MobileTaskManagerUITests · Espresso — LoginScreenTest
 
 ---
 
@@ -344,6 +368,4 @@ Login, logout, session persistence, and form validation.
 - Loading indicator is briefly visible (`login-submit-loading`)
 - Submit button is disabled while loading
 
-**Automation**
-
-- Documented as a specification only. The ~400 ms loading window is too timing-sensitive to assert reliably across drivers, so this case is not automated; TC-AUTH-001…012 are automated in all three suites.
+**Automation:** Not automated — documented as a specification only, because the ~400 ms loading window is too timing-sensitive to assert reliably across drivers

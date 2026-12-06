@@ -31,7 +31,7 @@ Search tasks by title substring.
 - Task list shows exactly one task with title `Pay rent`
 - `Buy groceries` and `Call dentist` are not visible
 
-**Automation:** ✅ Appium — task-search.spec.ts
+**Automation:** ✅ Appium — task-search.spec.ts · XCUITest — TaskSearchUITests · Espresso — TaskSearchTest
 
 ---
 
@@ -61,7 +61,7 @@ Search tasks by title substring.
 - Task list shows `Buy groceries` and `Buy milk`
 - `Call dentist` is not visible
 
-**Automation:** ✅ Appium — task-search.spec.ts
+**Automation:** ✅ Appium — task-search.spec.ts · XCUITest — TaskSearchUITests · Espresso — TaskSearchTest
 
 ---
 
@@ -90,7 +90,7 @@ Search tasks by title substring.
 
 - `Buy groceries` is visible in the task list
 
-**Automation:** ✅ Appium — task-search.spec.ts
+**Automation:** ✅ Appium — task-search.spec.ts · XCUITest — TaskSearchUITests · Espresso — TaskSearchTest
 
 ---
 
@@ -120,7 +120,7 @@ Search tasks by title substring.
 - No-results card is displayed (`task-no-results-card`)
 - Empty state card is NOT shown (`task-empty-state-card` absent)
 
-**Automation:** ✅ Appium — task-search.spec.ts
+**Automation:** ✅ Appium — task-search.spec.ts · XCUITest — TaskSearchUITests · Espresso — TaskSearchTest
 
 ---
 
@@ -143,7 +143,7 @@ Search tasks by title substring.
 - All tasks are visible again
 - No-results card is gone
 
-**Automation:** ✅ Appium — task-search.spec.ts
+**Automation:** ✅ Appium — task-search.spec.ts · XCUITest — TaskSearchUITests · Espresso — TaskSearchTest
 
 ---
 
@@ -169,4 +169,4 @@ Search tasks by title substring.
 - `Buy milk` is excluded (completed)
 - `Call dentist` is excluded (no "Buy" in title)
 
-**Automation:** ✅ Appium — task-search.spec.ts
+**Automation:** ✅ Appium — task-search.spec.ts · XCUITest — TaskSearchUITests · Espresso — TaskSearchTest
