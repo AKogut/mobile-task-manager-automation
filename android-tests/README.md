@@ -43,11 +43,11 @@ sourceSets {
 
 ## Coverage
 
-The suite executes **60 of the 63 cases** the Appium and XCUITest suites run — authentication, task CRUD, completion, filters, search, sort, and navigation. The gaps are TC-AUTH-011, TC-NAV-009 and TC-NAV-010, which all need an app restart, and Espresso cannot do that because it runs inside the app process. Per-case tables are in [Coverage detail](#coverage-detail).
+The suite executes **60 of the 70 cases** the Appium suite runs — authentication, task CRUD, completion, filters, search, sort, and navigation. The gaps are TC-FILTER-008 to 014, which only the Appium suite runs so far, and TC-AUTH-011, TC-NAV-009 and TC-NAV-010, which all need an app restart, and Espresso cannot do that because it runs inside the app process. Per-case tables are in [Coverage detail](#coverage-detail).
 
 | Suite   | Executing cases |
 | ------- | --------------- |
-| Appium  | 63              |
+| Appium  | 70              |
 | iOS     | 63              |
 | Android | 60              |
 

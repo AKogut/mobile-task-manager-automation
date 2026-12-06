@@ -16,7 +16,7 @@ each platform produces its own isolated Allure report and its own
 | Delete            | `task-delete.spec.ts`                            | TC-TASK-017…019   |
 | Edit              | `task-edit.spec.ts`                              | TC-TASK-020…025   |
 | Search            | `task-search.spec.ts`                            | TC-SEARCH-001…006 |
-| Filters           | `task-filter.spec.ts`                            | TC-FILTER-001…007 |
+| Filters           | `task-filter.spec.ts`                            | TC-FILTER-001…014 |
 | Sort              | `task-sort.spec.ts`                              | TC-SORT-001…006   |
 | Navigation        | `task-nav.spec.ts`                               | TC-NAV-001…010    |
 
