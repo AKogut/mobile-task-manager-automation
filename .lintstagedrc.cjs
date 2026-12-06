@@ -5,7 +5,7 @@ module.exports = {
   'app/**/*.{ts,tsx}': files => {
     const relativeFiles = files.map(file => path.relative('app', file));
     return [
-      `cd app && cross-env ESLINT_USE_FLAT_CONFIG=false eslint -c .eslintrc.js --fix --max-warnings 0 ${relativeFiles.map(f => `"${f}"`).join(' ')}`,
+      `cd app && eslint --fix --max-warnings 0 ${relativeFiles.map(f => `"${f}"`).join(' ')}`,
       `prettier --write ${files.map(f => `"${f}"`).join(' ')}`,
     ];
   },

@@ -175,7 +175,7 @@ The device screen is off or locked — an Activity cannot resume behind a dark s
 The app was built with dev support on, so it is trying to reach Metro. Check that the run used the `uitest` build type rather than `debug`.
 
 **`npm run lint` fails after an instrumentation run**
-Gradle writes a JavaScript report under `app/android/app/build`. It is excluded in `app/.eslintrc.js`; if a new native build path appears, add it there too.
+Gradle writes a JavaScript report under `app/android/app/build`. It is excluded in `app/eslint.config.js`; if a new native build path appears, add it there too.
 
 **`Fatal signal 11 (SIGSEGV)` in thread `mqt_v_js`**
 A native crash on React Native's JavaScript thread. Observed only on a physical Pixel 3 running Android 12, on both build types, roughly once every ten app launches. It has not reproduced on emulators, which are what this suite targets.

@@ -19,8 +19,8 @@ version: 2
 #                    from React Native's Gradle plugin, so it moves with the
 #                    React Native upgrade, not on its own.
 #   eslint         — majors in app/ wait for React Native: the app lints with
-#                    @react-native/eslint-config's legacy configuration
-#                    (ESLINT_USE_FLAT_CONFIG=false).
+#                    @react-native/eslint-config, which says which ESLint it
+#                    supports (8 or 9 at 0.88, through its flat configuration).
 #   TypeScript     — majors in app/ wait for React Native too: a TypeScript
 #                    outside the range of the typescript-eslint that
 #                    @react-native/eslint-config uses breaks the lint. At the
