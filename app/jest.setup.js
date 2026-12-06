@@ -1,4 +1,4 @@
-/* eslint-env jest */
+/* global jest */
 
 const mockAsyncStorage = new Map();
 
