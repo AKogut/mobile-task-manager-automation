@@ -42,12 +42,14 @@ Each suite has its own README with the commands to run it: [appium-tests](appium
 
 ## Before Opening a Pull Request
 
-The pre-commit hook formats and lints staged files, and the pre-push hook runs the lint, typecheck and unit tests that CI runs:
+The pre-commit hook formats and lints staged files, and the pre-push hook runs the lint, typecheck and unit tests that CI runs for the app. When the Appium package is installed (`npm ci` in `appium-tests/`), it also runs the Appium lint and typecheck that CI runs; otherwise it skips them and says so:
 
 ```
 npm run lint
 npm run typecheck
 npm test --prefix app
+npm run lint:appium
+npm run typecheck:appium
 ```
 
 CI also enforces the unit coverage threshold. Check it locally with `npm test --prefix app -- --coverage`; new behaviour comes with tests, so the threshold only moves up.

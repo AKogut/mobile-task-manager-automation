@@ -253,3 +253,8 @@ Tasks persist via the app's local storage, so the suite resets state itself:
 npm run typecheck
 npm run lint
 ```
+
+`npm run lint` hands over to `npm run lint:appium` in the repository root:
+ESLint with the root flat config (`eslint.config.mjs`) and zero warnings
+allowed, which is what CI runs. It needs the root install (`npm ci` in the
+repository root) as well as this package's.

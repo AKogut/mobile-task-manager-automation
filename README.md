@@ -132,12 +132,14 @@ npm run android
 | ------------------------------------- | ------------------------------------------------------------- |
 | `npm run lint`                        | ESLint for the React Native app                               |
 | `npm run typecheck`                   | TypeScript strict check                                       |
+| `npm run lint:appium`                 | ESLint for the Appium suite, as CI runs it (zero warnings)    |
+| `npm run typecheck:appium`            | TypeScript check for the Appium suite                         |
 | `npm run format`                      | Prettier write                                                |
 | `npm run format:check`                | Prettier check (CI)                                           |
 | `npm run app:test`                    | Jest unit tests                                               |
 | `npm test --prefix app -- --coverage` | Jest with the coverage report (`app/coverage/`) and threshold |
 
-**Git hooks** (Husky + lint-staged) run ESLint and Prettier on staged files before each commit; the pre-push hook runs lint, typecheck and the unit tests.
+**Git hooks** (Husky + lint-staged) run ESLint and Prettier on staged files before each commit; the pre-push hook runs lint, typecheck and the unit tests for the app, and `lint:appium` and `typecheck:appium` when `appium-tests/node_modules` exists. The two Appium scripts need `npm ci` in `appium-tests/` first; without it the hook skips them and says so.
 
 ## Test automation
 

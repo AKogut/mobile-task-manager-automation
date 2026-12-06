@@ -10,7 +10,7 @@
     "report:ios": "allure generate allure-results/ios --clean -o allure-report/ios",
     "report:open:android": "allure open allure-report/android",
     "report:open:ios": "allure open allure-report/ios",
-    "lint": "eslint \"src/**/*.ts\"",
+    "lint": "npm run lint:appium --prefix ..",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
