@@ -214,7 +214,10 @@ Tasks persist via the app's local storage, so the suite resets state itself:
   `MainActivity` with the `uitest`, `uitest-authed` and `uitest-tasks` Intent
   extras, and the list is percent-encoded, because it travels through the
   device shell. Used by the setup-heavy filter, search, sort and navigation
-  suites; on iOS it cut their per-suite setup by ~78%.
+  suites; on iOS it cut their per-suite setup by ~78%. On Android the four
+  suites took 6m 11s instead of 13m 13s, and all eleven spec files 15m 35s
+  instead of 22m 49s (one CI run each on the API 35 emulator, so a rough
+  figure, not a benchmark).
 
 ## Conventions
 
