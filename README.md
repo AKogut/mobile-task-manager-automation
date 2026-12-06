@@ -1,6 +1,6 @@
 # Mobile Task Manager Automation
 
-[![Node](https://img.shields.io/badge/node-22.23-339933?logo=node.js&logoColor=white)](./.nvmrc)
+[![Node](https://img.shields.io/badge/node-26.14-339933?logo=node.js&logoColor=white)](./.nvmrc)
 [![React Native](https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=black)](./app)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](./app/tsconfig.json)
 [![Nightly E2E](https://github.com/AKogut/mobile-task-manager-automation/actions/workflows/nightly-e2e.yml/badge.svg)](https://github.com/AKogut/mobile-task-manager-automation/actions/workflows/nightly-e2e.yml)
@@ -86,7 +86,7 @@ See [docs/releases.md](./docs/releases.md) for the tagged GitHub Releases that p
 
 ### Prerequisites
 
-- **Node.js** 22.23+ ([nvm](https://github.com/nvm-sh/nvm): `nvm use` reads `.nvmrc`)
+- **Node.js** 26.14+ ([nvm](https://github.com/nvm-sh/nvm): `nvm use` reads `.nvmrc`)
 - **JDK** 17 for Android (`.java-version`)
 - **Ruby** 3.2.2 for CocoaPods (`.ruby-version`)
 - **Xcode** (iOS) with CocoaPods
