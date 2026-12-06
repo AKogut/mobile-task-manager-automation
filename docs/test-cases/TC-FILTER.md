@@ -198,7 +198,7 @@ Status filter, priority filter, active filter count badge, and clear filters.
 - `Task B` is excluded (wrong priority)
 - `Task C` is excluded (completed)
 
-**Automation:** Not automated
+**Automation:** ✅ Appium — task-filter.spec.ts
 
 ---
 
@@ -222,9 +222,9 @@ Status filter, priority filter, active filter count badge, and clear filters.
 **Expected result**
 
 - Active filters badge is visible (`task-active-filters-count`)
-- Badge displays `1`
+- Badge displays `1 filter active`
 
-**Automation:** Not automated
+**Automation:** ✅ Appium — task-filter.spec.ts
 
 ---
 
@@ -246,9 +246,9 @@ Status filter, priority filter, active filter count badge, and clear filters.
 
 **Expected result**
 
-- Active filters badge displays `2` (`task-active-filters-count`)
+- Active filters badge displays `2 filters active` (`task-active-filters-count`)
 
-**Automation:** Not automated
+**Automation:** ✅ Appium — task-filter.spec.ts
 
 ---
 
@@ -271,7 +271,7 @@ Status filter, priority filter, active filter count badge, and clear filters.
 
 - Active filters badge (`task-active-filters-count`) is not visible
 
-**Automation:** Not automated
+**Automation:** ✅ Appium — task-filter.spec.ts
 
 ---
 
@@ -299,7 +299,7 @@ Status filter, priority filter, active filter count badge, and clear filters.
 - All tasks are visible again
 - Active filter badge is not visible
 
-**Automation:** Not automated
+**Automation:** ✅ Appium — task-filter.spec.ts
 
 ---
 
@@ -322,7 +322,7 @@ Status filter, priority filter, active filter count badge, and clear filters.
 - `task-search-input` is empty
 - Full task list is restored
 
-**Automation:** Not automated
+**Automation:** ✅ Appium — task-filter.spec.ts
 
 ---
 
@@ -347,4 +347,4 @@ Status filter, priority filter, active filter count badge, and clear filters.
 - Sort button `task-sort-button-priority` remains selected
 - Task list is sorted by priority
 
-**Automation:** Not automated
+**Automation:** ✅ Appium — task-filter.spec.ts

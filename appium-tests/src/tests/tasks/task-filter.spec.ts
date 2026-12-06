@@ -1,5 +1,6 @@
 import {
   PRIORITY_FILTER_FIXTURES,
+  SORT_FILTER_FIXTURES,
   STATUS_FILTER_FIXTURES,
 } from '../../data/taskFixtures';
 import { TaskHelper } from '../../helpers/TaskHelper';
@@ -124,5 +125,94 @@ describe('Tasks — Priority filter', () => {
     await homePage.waitForVisibleTaskCount(3);
 
     expect(await homePage.getVisibleTaskCount()).toBe(3);
+  });
+});
+
+describe('Tasks — Combined filters, badge and clear', () => {
+  const homePage = new HomePage();
+  const taskHelper: TaskHelper = new TaskHelper();
+
+  const priorityOrder = [
+    SORT_FILTER_FIXTURES.completedHigh.title,
+    SORT_FILTER_FIXTURES.openHigh.title,
+    SORT_FILTER_FIXTURES.openLow.title,
+  ];
+
+  beforeEach(async () => {
+    await taskHelper.seedTasks(
+      [
+        SORT_FILTER_FIXTURES.openHigh,
+        SORT_FILTER_FIXTURES.openLow,
+        SORT_FILTER_FIXTURES.completedHigh,
+      ],
+      { completedTitles: [SORT_FILTER_FIXTURES.completedHigh.title] },
+    );
+  });
+
+  it('TC-FILTER-008 — Status and priority filters applied together', async () => {
+    await homePage.tapStatusFilter('open');
+    await homePage.tapPriorityFilter('high');
+    await homePage.waitForVisibleTaskCount(1);
+
+    expect(await homePage.getVisibleTaskTitles()).toEqual([
+      SORT_FILTER_FIXTURES.openHigh.title,
+    ]);
+  });
+
+  it('TC-FILTER-009 — Active filter badge shows count when one filter is active', async () => {
+    await homePage.tapStatusFilter('open');
+
+    expect(await homePage.getActiveFiltersCount()).toBe('1 filter active');
+  });
+
+  it('TC-FILTER-010 — Active filter badge shows count when two filters are active', async () => {
+    await homePage.tapStatusFilter('open');
+    await homePage.tapPriorityFilter('high');
+
+    expect(await homePage.getActiveFiltersCount()).toBe('2 filters active');
+  });
+
+  it('TC-FILTER-011 — Active filter badge is hidden when no filters are active', async () => {
+    await homePage.waitForVisibleTaskCount(3);
+
+    expect(await homePage.isActiveFiltersBadgeVisible()).toBe(false);
+  });
+
+  it('TC-FILTER-012 — Clear filters resets status and priority to "All"', async () => {
+    await homePage.tapStatusFilter('open');
+    await homePage.tapPriorityFilter('high');
+    await homePage.waitForVisibleTaskCount(1);
+
+    await homePage.tapClearFilters();
+    await homePage.waitForVisibleTaskCount(3);
+
+    expect(await homePage.isStatusFilterSelected('all')).toBe(true);
+    expect(await homePage.isPriorityFilterSelected('all')).toBe(true);
+    expect(await homePage.getVisibleTaskCount()).toBe(3);
+    expect(await homePage.isActiveFiltersBadgeVisible()).toBe(false);
+  });
+
+  it('TC-FILTER-013 — Clear filters resets the search input', async () => {
+    await homePage.searchFor(SORT_FILTER_FIXTURES.openHigh.title);
+    await homePage.waitForVisibleTaskCount(1);
+
+    await homePage.tapClearFilters();
+    await homePage.waitForVisibleTaskCount(3);
+
+    expect(await homePage.isSearchEmpty()).toBe(true);
+    expect(await homePage.getVisibleTaskCount()).toBe(3);
+  });
+
+  it('TC-FILTER-014 — Clear filters does not reset the sort selection', async () => {
+    await homePage.sortBy('priority');
+    await homePage.tapStatusFilter('open');
+    await homePage.waitForVisibleTaskCount(2);
+
+    await homePage.tapClearFilters();
+    await homePage.waitForVisibleTaskCount(3);
+    await homePage.waitForTaskOrder(priorityOrder);
+
+    expect(await homePage.isSortSelected('priority')).toBe(true);
+    expect(await homePage.getVisibleTaskTitles()).toEqual(priorityOrder);
   });
 });

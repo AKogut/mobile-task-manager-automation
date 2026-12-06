@@ -18,7 +18,8 @@ Every test traces to a shared behavioral case in
 titles, the case id is encoded in the **method name** (`test_TC_AUTH_012_…`).
 
 The suite mirrors the Appium E2E suite case-for-case (auth, task CRUD, complete/
-reopen, search, filters, sort, and navigation).
+reopen, search, filters, sort, and navigation), except TC-FILTER-008 to 014,
+which only Appium runs so far.
 
 | Test case                                        | XCUITest method                                                  | Verifies                                                   |
 | ------------------------------------------------ | ---------------------------------------------------------------- | ---------------------------------------------------------- |
