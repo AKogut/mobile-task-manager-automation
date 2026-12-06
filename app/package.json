@@ -43,7 +43,7 @@
     "@types/react-test-renderer": "^19.1.0",
     "babel-plugin-module-resolver": "^5.0.3",
     "browserslist": "^4.29.6",
-    "eslint": "^8.19.0",
+    "eslint": "^9.39.0",
     "jest": "^30.5.2",
     "prettier": "3.10.1",
     "react-test-renderer": "19.3.0",
@@ -51,6 +51,9 @@
     "typescript": "^6.0.3"
   },
   "overrides": {
+    "@react-native/jest-preset": {
+      "babel-jest": "^30.5.2"
+    },
     "browserslist@<4.28.7": "^4.28.7",
     "glob@>=10.0.0 <14.0.6": "^14.0.6",
     "js-yaml@<3.15.2": "^3.15.2",
