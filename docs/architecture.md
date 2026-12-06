@@ -94,6 +94,15 @@ Shared **accessibility identifiers** (`testID` in React Native) are the contract
 
 This keeps tests stable when visual styling changes.
 
+`app/src/constants/testIds.ts` is the source, and a unit test in PR Checks (`app/src/testing/__tests__/selectorContract.test.ts`) holds the other three to it. It fails when:
+
+- a value or a helper prefix is not kebab-case, or two of them are the same;
+- `TestIds.swift` or `TestIds.kt` differs from `testIds.ts` in a constant or a helper;
+- a page object or helper under `appium-tests/src` holds an ID string that `testIds.ts` does not have;
+- the app no longer uses a constant or a helper.
+
+Each failure names the file and the ID. After a change to `testIds.ts`, regenerate the native files with `npm run ios:test:testids` and `npm run android:test:testids`, and update the Appium page objects by hand. A new kebab-case string in a page object that is not an ID goes on the test's `NOT_TEST_IDS` list.
+
 ## Application modules
 
 ```mermaid
