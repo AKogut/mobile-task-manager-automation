@@ -43,7 +43,7 @@ Create, edit, delete, and complete tasks.
 - Priority chip shows `High priority` (`task-details-priority-text`)
 - Status chip shows `Open` (`task-details-status-text`)
 
-**Automation:** ✅ Appium — task-creation.spec.ts
+**Automation:** ✅ Appium — task-creation.spec.ts · XCUITest — TaskCreationUITests · Espresso — TaskCreationTest
 
 ---
 
@@ -81,7 +81,7 @@ Create, edit, delete, and complete tasks.
 - Description area shows `No description provided.`
 - Priority chip shows `Low priority`
 
-**Automation:** ✅ Appium — task-creation.spec.ts
+**Automation:** ✅ Appium — task-creation.spec.ts · XCUITest — TaskCreationUITests · Espresso — TaskCreationTest
 
 ---
 
@@ -117,7 +117,7 @@ Create, edit, delete, and complete tasks.
 - Task list contains `New list task`
 - Task card shows `Medium` priority in the subtitle
 
-**Automation:** ✅ Appium — task-creation.spec.ts
+**Automation:** ✅ Appium — task-creation.spec.ts · XCUITest — TaskCreationUITests · Espresso — TaskCreationTest
 
 ---
 
@@ -144,7 +144,7 @@ Create, edit, delete, and complete tasks.
 - No task is created
 - User remains on the Add Task screen
 
-**Automation:** ✅ Appium — task-creation.spec.ts
+**Automation:** ✅ Appium — task-creation.spec.ts · XCUITest — TaskCreationUITests · Espresso — TaskCreationTest
 
 ---
 
@@ -176,7 +176,7 @@ Create, edit, delete, and complete tasks.
 - Title validation error is displayed (`task-title-error`)
 - No task is created
 
-**Automation:** ✅ Appium — task-creation.spec.ts
+**Automation:** ✅ Appium — task-creation.spec.ts · XCUITest — TaskCreationUITests · Espresso — TaskCreationTest
 
 ---
 
@@ -203,7 +203,7 @@ Create, edit, delete, and complete tasks.
 - No task is created
 - User remains on the Add Task screen
 
-**Automation:** ✅ Appium — task-creation.spec.ts
+**Automation:** ✅ Appium — task-creation.spec.ts · XCUITest — TaskCreationUITests · Espresso — TaskCreationTest
 
 ---
 
@@ -226,7 +226,7 @@ Create, edit, delete, and complete tasks.
 
 - Due date input reflects today's date in `YYYY-MM-DD` format
 
-**Automation:** ✅ Appium — task-creation.spec.ts
+**Automation:** ✅ Appium — task-creation.spec.ts · XCUITest — TaskCreationUITests · Espresso — TaskCreationTest
 
 ---
 
@@ -249,7 +249,7 @@ Create, edit, delete, and complete tasks.
 
 - Due date input reflects tomorrow's date in `YYYY-MM-DD` format
 
-**Automation:** ✅ Appium — task-creation.spec.ts
+**Automation:** ✅ Appium — task-creation.spec.ts · XCUITest — TaskCreationUITests · Espresso — TaskCreationTest
 
 ---
 
@@ -272,7 +272,7 @@ Create, edit, delete, and complete tasks.
 
 - Due date input reflects a date 7 days from today in `YYYY-MM-DD` format
 
-**Automation:** ✅ Appium — task-creation.spec.ts
+**Automation:** ✅ Appium — task-creation.spec.ts · XCUITest — TaskCreationUITests · Espresso — TaskCreationTest
 
 ---
 
@@ -303,6 +303,8 @@ Create, edit, delete, and complete tasks.
 - Due date calendar card is visible (`task-details-calendar-card`)
 - Created date calendar card is visible (`task-details-created-card`)
 
+**Automation:** Not automated
+
 ---
 
 ### TC-TASK-011 — Open task shows "Open" status chip
@@ -323,6 +325,8 @@ Create, edit, delete, and complete tasks.
 
 - Status chip text reads `Open` (`task-details-status-text`)
 
+**Automation:** Not automated
+
 ---
 
 ### TC-TASK-012 — Completed task shows "Completed" status chip
@@ -342,6 +346,8 @@ Create, edit, delete, and complete tasks.
 **Expected result**
 
 - Status chip text reads `Completed` (`task-details-status-text`)
+
+**Automation:** Not automated
 
 ---
 
@@ -368,7 +374,7 @@ Create, edit, delete, and complete tasks.
 - Status chip changes to `Completed` (`task-details-status-text`)
 - Title shows strikethrough styling
 
-**Automation:** ✅ Appium — task-complete.spec.ts
+**Automation:** ✅ Appium — task-complete.spec.ts · XCUITest — TaskCompleteUITests · Espresso — TaskCompleteTest
 
 ---
 
@@ -393,7 +399,7 @@ Create, edit, delete, and complete tasks.
 - Status chip changes to `Open` (`task-details-status-text`)
 - Strikethrough styling is removed from title
 
-**Automation:** ✅ Appium — task-complete.spec.ts
+**Automation:** ✅ Appium — task-complete.spec.ts · XCUITest — TaskCompleteUITests · Espresso — TaskCompleteTest
 
 ---
 
@@ -417,7 +423,7 @@ Create, edit, delete, and complete tasks.
 - Task card shows completed styling (strikethrough title)
 - Task stats in the hero card update (completed count increments)
 
-**Automation:** ✅ Appium — task-complete.spec.ts
+**Automation:** ✅ Appium — task-complete.spec.ts · XCUITest — TaskCompleteUITests · Espresso — TaskCompleteTest
 
 ---
 
@@ -440,7 +446,7 @@ Create, edit, delete, and complete tasks.
 - Task card reverts to open styling
 - Hero card stats update (open count increments)
 
-**Automation:** ✅ Appium — task-complete.spec.ts
+**Automation:** ✅ Appium — task-complete.spec.ts · XCUITest — TaskCompleteUITests · Espresso — TaskCompleteTest
 
 ---
 
@@ -466,7 +472,7 @@ Create, edit, delete, and complete tasks.
 - Dialog contains **Cancel** and **Delete** options
 - Task is not deleted yet
 
-**Automation:** ✅ Appium — task-delete.spec.ts
+**Automation:** ✅ Appium — task-delete.spec.ts · XCUITest — TaskDeletionUITests · Espresso — TaskDeletionTest
 
 ---
 
@@ -491,7 +497,7 @@ Create, edit, delete, and complete tasks.
 - User is navigated to the Home screen (`main-screen`)
 - Deleted task no longer appears in the task list
 
-**Automation:** ✅ Appium — task-delete.spec.ts
+**Automation:** ✅ Appium — task-delete.spec.ts · XCUITest — TaskDeletionUITests · Espresso — TaskDeletionTest
 
 ---
 
@@ -516,7 +522,7 @@ Create, edit, delete, and complete tasks.
 - Task remains on the Task Details screen
 - Task is still present in the task store
 
-**Automation:** ✅ Appium — task-delete.spec.ts
+**Automation:** ✅ Appium — task-delete.spec.ts · XCUITest — TaskDeletionUITests · Espresso — TaskDeletionTest
 
 ---
 
@@ -546,7 +552,7 @@ Create, edit, delete, and complete tasks.
 - High priority option is selected (`task-priority-option-high`)
 - `task-due-date-input` contains the existing due date
 
-**Automation:** ✅ Appium — task-edit.spec.ts
+**Automation:** ✅ Appium — task-edit.spec.ts · XCUITest — TaskEditUITests · Espresso — TaskEditTest
 
 ---
 
@@ -577,7 +583,7 @@ Create, edit, delete, and complete tasks.
 - Task Details screen is displayed
 - Title shows `Updated task title` (`task-details-title`)
 
-**Automation:** ✅ Appium — task-edit.spec.ts
+**Automation:** ✅ Appium — task-edit.spec.ts · XCUITest — TaskEditUITests · Espresso — TaskEditTest
 
 ---
 
@@ -601,7 +607,7 @@ Create, edit, delete, and complete tasks.
 - Task Details screen is displayed
 - Priority chip shows `High priority` (`task-details-priority-text`)
 
-**Automation:** ✅ Appium — task-edit.spec.ts
+**Automation:** ✅ Appium — task-edit.spec.ts · XCUITest — TaskEditUITests · Espresso — TaskEditTest
 
 ---
 
@@ -630,7 +636,7 @@ Create, edit, delete, and complete tasks.
 
 - Task Details screen shows `Added after creation` in `task-details-description`
 
-**Automation:** ✅ Appium — task-edit.spec.ts
+**Automation:** ✅ Appium — task-edit.spec.ts · XCUITest — TaskEditUITests · Espresso — TaskEditTest
 
 ---
 
@@ -657,7 +663,7 @@ Create, edit, delete, and complete tasks.
 - Task list shows the task card with title `New title`
 - Old title `Old title` is not visible
 
-**Automation:** ✅ Appium — task-edit.spec.ts
+**Automation:** ✅ Appium — task-edit.spec.ts · XCUITest — TaskEditUITests · Espresso — TaskEditTest
 
 ---
 
@@ -682,7 +688,7 @@ Create, edit, delete, and complete tasks.
 - Task is not saved
 - User remains on the Edit Task screen
 
-**Automation:** ✅ Appium — task-edit.spec.ts
+**Automation:** ✅ Appium — task-edit.spec.ts · XCUITest — TaskEditUITests · Espresso — TaskEditTest
 
 ---
 
@@ -705,6 +711,8 @@ Create, edit, delete, and complete tasks.
 - Home screen is displayed (`main-screen`)
 - Task list is visible
 
+**Automation:** Not automated
+
 ---
 
 ### TC-TASK-027 — New task button on Task Details navigates to Add Task
@@ -725,3 +733,5 @@ Create, edit, delete, and complete tasks.
 
 - Add Task form is displayed (`task-form-screen`)
 - All fields are empty
+
+**Automation:** Not automated

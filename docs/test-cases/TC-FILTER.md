@@ -26,7 +26,7 @@ Status filter, priority filter, active filter count badge, and clear filters.
 - Only the 2 open tasks are visible
 - Completed task is not visible
 
-**Automation:** ✅ Appium — task-filter.spec.ts
+**Automation:** ✅ Appium — task-filter.spec.ts · XCUITest — TaskFilterUITests · Espresso — TaskFilterTest
 
 ---
 
@@ -50,7 +50,7 @@ Status filter, priority filter, active filter count badge, and clear filters.
 - Only the completed task is visible
 - Open tasks are not visible
 
-**Automation:** ✅ Appium — task-filter.spec.ts
+**Automation:** ✅ Appium — task-filter.spec.ts · XCUITest — TaskFilterUITests · Espresso — TaskFilterTest
 
 ---
 
@@ -73,7 +73,7 @@ Status filter, priority filter, active filter count badge, and clear filters.
 
 - All 3 tasks are visible
 
-**Automation:** ✅ Appium — task-filter.spec.ts
+**Automation:** ✅ Appium — task-filter.spec.ts · XCUITest — TaskFilterUITests · Espresso — TaskFilterTest
 
 ---
 
@@ -97,7 +97,7 @@ Status filter, priority filter, active filter count badge, and clear filters.
 - No task cards are visible
 - No-results card is displayed (`task-no-results-card`)
 
-**Automation:** ✅ Appium — task-filter.spec.ts
+**Automation:** ✅ Appium — task-filter.spec.ts · XCUITest — TaskFilterUITests · Espresso — TaskFilterTest
 
 ---
 
@@ -123,7 +123,7 @@ Status filter, priority filter, active filter count badge, and clear filters.
 - Only the high priority task is visible
 - Medium and low priority tasks are not visible
 
-**Automation:** ✅ Appium — task-filter.spec.ts
+**Automation:** ✅ Appium — task-filter.spec.ts · XCUITest — TaskFilterUITests · Espresso — TaskFilterTest
 
 ---
 
@@ -146,7 +146,7 @@ Status filter, priority filter, active filter count badge, and clear filters.
 
 - Only the medium priority task is visible
 
-**Automation:** ✅ Appium — task-filter.spec.ts
+**Automation:** ✅ Appium — task-filter.spec.ts · XCUITest — TaskFilterUITests · Espresso — TaskFilterTest
 
 ---
 
@@ -169,7 +169,7 @@ Status filter, priority filter, active filter count badge, and clear filters.
 
 - Only the low priority task is visible
 
-**Automation:** ✅ Appium — task-filter.spec.ts
+**Automation:** ✅ Appium — task-filter.spec.ts · XCUITest — TaskFilterUITests · Espresso — TaskFilterTest
 
 ---
 
@@ -198,6 +198,8 @@ Status filter, priority filter, active filter count badge, and clear filters.
 - `Task B` is excluded (wrong priority)
 - `Task C` is excluded (completed)
 
+**Automation:** Not automated
+
 ---
 
 ## Active filter badge
@@ -222,6 +224,8 @@ Status filter, priority filter, active filter count badge, and clear filters.
 - Active filters badge is visible (`task-active-filters-count`)
 - Badge displays `1`
 
+**Automation:** Not automated
+
 ---
 
 ### TC-FILTER-010 — Active filter badge shows count when two filters are active
@@ -244,6 +248,8 @@ Status filter, priority filter, active filter count badge, and clear filters.
 
 - Active filters badge displays `2` (`task-active-filters-count`)
 
+**Automation:** Not automated
+
 ---
 
 ### TC-FILTER-011 — Active filter badge is hidden when no filters are active
@@ -264,6 +270,8 @@ Status filter, priority filter, active filter count badge, and clear filters.
 **Expected result**
 
 - Active filters badge (`task-active-filters-count`) is not visible
+
+**Automation:** Not automated
 
 ---
 
@@ -291,6 +299,8 @@ Status filter, priority filter, active filter count badge, and clear filters.
 - All tasks are visible again
 - Active filter badge is not visible
 
+**Automation:** Not automated
+
 ---
 
 ### TC-FILTER-013 — Clear filters resets the search input
@@ -311,6 +321,8 @@ Status filter, priority filter, active filter count badge, and clear filters.
 
 - `task-search-input` is empty
 - Full task list is restored
+
+**Automation:** Not automated
 
 ---
 
@@ -334,3 +346,5 @@ Status filter, priority filter, active filter count badge, and clear filters.
 - Filters and search are reset
 - Sort button `task-sort-button-priority` remains selected
 - Task list is sorted by priority
+
+**Automation:** Not automated
