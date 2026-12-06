@@ -82,7 +82,7 @@ export class AuthHelper {
     }
 
     await driver.execute('mobile: startActivity', {
-      intent: ANDROID_MAIN_ACTIVITY,
+      component: ANDROID_MAIN_ACTIVITY,
       stop: true,
       wait: true,
       extras,
