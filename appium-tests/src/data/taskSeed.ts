@@ -73,3 +73,11 @@ export function serializeSeededTasks(
 ): string {
   return JSON.stringify(buildSeededTasks(fixtures, options));
 }
+
+function percentEncode(character: string): string {
+  return `%${character.charCodeAt(0).toString(16).toUpperCase()}`;
+}
+
+export function encodeLaunchValue(value: string): string {
+  return encodeURIComponent(value).replace(/[!'()*]/g, percentEncode);
+}

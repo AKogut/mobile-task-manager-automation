@@ -1,4 +1,5 @@
 import { DEMO_CREDENTIALS } from '../data/credentials';
+import { encodeLaunchValue } from '../data/taskSeed';
 import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../pages/LoginPage';
 import { SettingsPage } from '../pages/SettingsPage';
@@ -8,6 +9,12 @@ import { isIos } from '../utils/platform';
 
 const IOS_BUNDLE_ID = 'org.reactjs.native.example.MobileTaskManager';
 const ANDROID_APP_ID = 'com.mobiletaskmanager';
+const ANDROID_MAIN_ACTIVITY = `${ANDROID_APP_ID}/.MainActivity`;
+
+interface LaunchState {
+  authed?: boolean;
+  tasksJson?: string;
+}
 
 export class AuthHelper {
   private readonly loginPage = new LoginPage();
@@ -61,6 +68,35 @@ export class AuthHelper {
       bundleId: IOS_BUNDLE_ID,
       arguments: launchArguments,
     });
+  }
+
+  async relaunchAndroidWithState(options: LaunchState): Promise<void> {
+    const extras = [['z', 'uitest', 'true']];
+
+    if (options.authed === true) {
+      extras.push(['z', 'uitest-authed', 'true']);
+    }
+
+    if (options.tasksJson !== undefined && options.tasksJson.length > 0) {
+      extras.push(['s', 'uitest-tasks', encodeLaunchValue(options.tasksJson)]);
+    }
+
+    await driver.execute('mobile: startActivity', {
+      component: ANDROID_MAIN_ACTIVITY,
+      stop: true,
+      wait: true,
+      extras,
+    });
+  }
+
+  async relaunchWithState(options: LaunchState): Promise<void> {
+    if (isIos()) {
+      await this.relaunchIosWithState(options);
+
+      return;
+    }
+
+    await this.relaunchAndroidWithState(options);
   }
 
   async resetToLoginScreen(): Promise<void> {

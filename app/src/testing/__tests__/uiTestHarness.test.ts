@@ -28,6 +28,14 @@ const persistedTask: Task = {
   title: 'Persisted task',
 };
 
+function percentEncode(character: string): string {
+  return `%${character.charCodeAt(0).toString(16).toUpperCase()}`;
+}
+
+function encodeLaunchValue(value: string): string {
+  return encodeURIComponent(value).replace(/[!'()*]/g, percentEncode);
+}
+
 async function persistPreviousSession(): Promise<void> {
   await AsyncStorage.setItem(
     AUTH_STORAGE_KEY,
@@ -71,11 +79,24 @@ describe('uiTestHarness', () => {
       ).toEqual([seededTask]);
     });
 
+    it('returns the tasks of a percent-encoded list, as Android sends it', () => {
+      const task: Task = { ...seededTask, title: 'Buy "oat" milk (Zoë\'s)!' };
+      const encoded = encodeLaunchValue(JSON.stringify([task]));
+
+      expect(encoded).toMatch(/^%5B[A-Za-z0-9_.~%-]+%5D$/);
+      expect(getUITestSeedTasks({ uiTestTasks: encoded })).toEqual([task]);
+    });
+
     it.each([
       ['a missing argument', undefined],
       ['an empty argument', ''],
       ['malformed JSON', '[{"id":'],
       ['JSON that is not a list', JSON.stringify({ id: 'single-task' })],
+      ['a broken percent sequence', '%5B%7B%22id%'],
+      [
+        'an encoded value that is not a list',
+        encodeLaunchValue(JSON.stringify({ id: 'single-task' })),
+      ],
     ])('returns no tasks for %s', (_, uiTestTasks) => {
       expect(getUITestSeedTasks({ uiTestTasks })).toEqual([]);
     });

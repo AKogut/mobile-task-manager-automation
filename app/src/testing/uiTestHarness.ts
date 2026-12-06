@@ -39,7 +39,8 @@ export function getUITestSeedTasks(props: RootProps): Task[] {
   }
 
   try {
-    const parsed: unknown = JSON.parse(raw);
+    const json = raw.startsWith('%') ? decodeURIComponent(raw) : raw;
+    const parsed: unknown = JSON.parse(json);
 
     return Array.isArray(parsed) ? (parsed as Task[]) : [];
   } catch {

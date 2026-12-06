@@ -23,7 +23,13 @@ const APPIUM_DIRECTORIES = [
   'appium-tests/src/pages',
   'appium-tests/src/helpers',
 ];
-const NOT_TEST_IDS = ['showing-hint', 'content-desc', 'next-week'];
+const NOT_TEST_IDS = [
+  'showing-hint',
+  'content-desc',
+  'next-week',
+  'uitest-authed',
+  'uitest-tasks',
+];
 const SAMPLE_ARGUMENT = 7;
 
 function read(file: string): string {
