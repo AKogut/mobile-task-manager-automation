@@ -158,7 +158,7 @@ src/
   data/
     credentials.ts         # demo account
     taskFixtures.ts        # task + search/filter fixtures and queries
-    taskSeed.ts            # fixture -> Task resolver for launch-arg seeding (iOS)
+    taskSeed.ts            # fixture -> Task resolver and encoder for launch seeding
   utils/
     platform.ts            # isIos() / isAndroid()
     ScreenshotHelper.ts    # per-platform failure screenshots
@@ -206,11 +206,15 @@ Tasks persist via the app's local storage, so the suite resets state itself:
   (used by single-dataset task suites).
 - `TaskHelper.prepareCleanHome()` — additionally reset active filters first, so
   cleanup is never hidden behind an active filter.
-- `TaskHelper.seedTasks()` — inject a fixture set without the UI. On iOS it
-  relaunches the app with `-uitest-authed` + `-uitest-tasks <json>` (resolved by
-  [`data/taskSeed.ts`](./src/data/taskSeed.ts)) to reach a clean, seeded home
-  instantly; on Android it falls back to the UI path unchanged. Used by the
-  setup-heavy filter and search suites, cutting their per-suite setup by ~78%.
+- `TaskHelper.seedTasks()` — inject a fixture set without the UI, with one
+  relaunch that carries the session and the task list (resolved by
+  [`data/taskSeed.ts`](./src/data/taskSeed.ts)) and reaches a clean, seeded
+  home. On iOS the app is relaunched with `-uitest-authed` +
+  `-uitest-tasks <json>`. On Android `mobile: startActivity` restarts
+  `MainActivity` with the `uitest`, `uitest-authed` and `uitest-tasks` Intent
+  extras, and the list is percent-encoded, because it travels through the
+  device shell. Used by the setup-heavy filter, search, sort and navigation
+  suites; on iOS it cut their per-suite setup by ~78%.
 
 ## Conventions
 

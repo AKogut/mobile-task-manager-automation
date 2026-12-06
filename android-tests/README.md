@@ -156,14 +156,15 @@ npm run android:test:testids
 
 ## Resetting state
 
-`MainActivity.getLaunchOptions()` forwards two Intent extras to JavaScript as root props, mirroring the `-uitest` launch arguments of the XCUITest suite:
+`MainActivity.getLaunchOptions()` forwards three Intent extras to JavaScript as root props, mirroring the `-uitest` launch arguments of the XCUITest suite:
 
 | Intent extra    | Root prop        | Effect                               |
 | --------------- | ---------------- | ------------------------------------ |
 | `uitest`        | `isUITest`       | Clears persisted auth and task state |
 | `uitest-authed` | `isUITestAuthed` | Starts on Home with the demo session |
+| `uitest-tasks`  | `uiTestTasks`    | Seeds the tasks from a JSON list     |
 
-`launchAppForUiTest()` passes `uitest`, so every test starts from a clean, logged-out app. `launchHomeForUiTest()` passes both extras and waits for Home, letting task flows skip the UI login. The shared harness that consumes these props is `app/src/testing/uiTestHarness.ts`.
+`launchAppForUiTest()` passes `uitest`, so every test starts from a clean, logged-out app. `launchHomeForUiTest()` passes `uitest` and `uitest-authed` and waits for Home, letting task flows skip the UI login. This suite does not send `uitest-tasks`: the Appium suite does, percent-encoded, in `TaskHelper.seedTasks()`. The shared harness that consumes these props is `app/src/testing/uiTestHarness.ts`.
 
 ## Troubleshooting
 
