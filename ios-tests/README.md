@@ -334,10 +334,13 @@ ios-tests/
     TaskCompleteUITests.swift        # complete / reopen (details + list checkbox)
     TaskSearchUITests.swift          # task search tests
     TaskFilterUITests.swift          # status / priority filter tests
+    TaskSortUITests.swift            # sort order tests
+    NavigationUITests.swift          # screen navigation + persistence after restart
   scripts/
     add_xcuitest_target.rb           # idempotent target/scheme setup + source sync
     generate-testids.rb              # TestIds.swift code generation
     run-tests.sh                     # xcodebuild wrapper
+    select-simulator.rb              # picks the CI simulator from xcodebuild's destinations
 ```
 
 The Swift sources live in this directory and are referenced by the Xcode target

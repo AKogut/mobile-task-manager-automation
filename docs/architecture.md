@@ -124,7 +124,7 @@ flowchart LR
 ### Tasks
 
 - CRUD, completion toggle
-- Search, filter (status, priority), sort (due date)
+- Search, filter (status, priority), sort (due date, priority, status, created date)
 
 ### Settings
 
@@ -166,4 +166,4 @@ Pull requests are gated on fast checks: lint, typecheck, the Jest suite with its
 
 A version tag runs the release orchestrator: both builds run in parallel, and a single job publishes the GitHub Release only once both have succeeded, with checksums and notes generated from the merged pull requests. See [releases](./releases.md).
 
-The CI environment is pinned for reproducibility: every action by commit SHA, Node by `.nvmrc`, the Appium drivers by version, and the iOS Simulator chosen from the destinations the active Xcode actually lists, once its runtimes have become visible on the runner. The emulator UI is settled before Android tests (crash and ANR dialogs hidden, focus confirmed on the launcher). Retries are reserved for infrastructure signatures — an XCUITest runner that never initialised, an Espresso session where no window ever received focus — never for ordinary test failures. See the [workflows](../.github/workflows/).
+The CI environment is pinned for reproducibility: every action by commit SHA, Node by `.nvmrc`, the Appium drivers by version, and the iOS Simulator chosen from the destinations the active Xcode actually lists, once its runtimes have become visible on the runner. The emulator UI is settled before Android tests (crash and ANR dialogs hidden, focus confirmed on the launcher). Suite reruns are reserved for infrastructure signatures — an XCUITest runner that never initialised, an Espresso session where no window ever received focus — never for ordinary test failures; inside a run, the Appium and XCUITest suites retry a failed test, as their READMEs describe. See the [workflows](../.github/workflows/).
