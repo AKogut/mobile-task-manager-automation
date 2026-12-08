@@ -4,7 +4,7 @@ This guide explains how to build and run the React Native app locally on iOS and
 
 ## Prerequisites
 
-- Node.js 22.12+ (pinned in `.nvmrc`)
+- Node.js 26.14+ (pinned in `.nvmrc`)
 - npm
 - Ruby 3.2.2 (pinned in `.ruby-version`) with Bundler, for CocoaPods
 - Xcode with iOS Simulator runtime installed

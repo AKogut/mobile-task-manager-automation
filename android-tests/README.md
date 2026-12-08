@@ -26,6 +26,8 @@ android-tests/
     ├── TaskCompleteTest.kt
     ├── TaskFilterTest.kt
     ├── TaskSearchTest.kt
+    ├── TaskSortTest.kt
+    ├── TaskNavigationTest.kt
     ├── LoginScreenTest.kt
     ├── TestIdMatcherTest.kt
     └── SmokeInstrumentationTest.kt

@@ -156,9 +156,9 @@ shared [test cases](./docs/test-cases/):
 | Android native | Kotlin + Espresso         | 60    | `android-tests/` | [README](./android-tests/README.md) |
 
 The iOS XCUITest suite mirrors the Appium coverage case-for-case (auth, task
-CRUD, complete/reopen, search, and filters), so the same behavior is validated
-through both a WebDriver driver and the native XCTest runtime. The exception
-is TC-FILTER-008 to 014, which only Appium runs so far.
+CRUD, complete/reopen, search, filters, sort, and navigation), so the same
+behavior is validated through both a WebDriver driver and the native XCTest
+runtime. The exception is TC-FILTER-008 to 014, which only Appium runs so far.
 
 ### Combined report
 
@@ -192,6 +192,7 @@ files.
 cd appium-tests
 npm ci
 npm run test:ios        # or: npm run test:android
+npm run report:ios      # or: npm run report:android
 npm run report:open:ios # or: npm run report:open:android
 ```
 

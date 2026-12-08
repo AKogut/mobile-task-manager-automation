@@ -57,5 +57,5 @@ CI also enforces the unit coverage threshold. Check it locally with `npm test --
 ## Pull Requests
 
 - The PR title is a Conventional Commit, because PRs are squash-merged and the title becomes the commit message.
-- `App lint, typecheck, and unit tests` (including the coverage threshold) and `CodeQL` must pass before merging.
+- `App lint, typecheck, and unit tests` (including the coverage threshold), `Appium tests lint and typecheck` and `CodeQL` must pass before merging.
 - A new or changed user journey is added to the [test-case catalogue](docs/test-cases/) so all three suites stay traceable to it.
