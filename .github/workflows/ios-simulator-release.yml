@@ -2,6 +2,15 @@ name: iOS Simulator app build
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Runner image (xcode-27 tries the build on Xcode 27)
+        required: true
+        default: macos-26
+        type: choice
+        options:
+          - macos-26
+          - xcode-27
   workflow_call:
 
 permissions:
@@ -10,7 +19,7 @@ permissions:
 jobs:
   build-ios-simulator-app:
     name: Build iOS Simulator app
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 60
 
     env:
@@ -41,6 +50,22 @@ jobs:
       - name: Install CocoaPods dependencies
         working-directory: app/ios
         run: bundle exec pod install
+
+      - name: Check pod deployment targets
+        working-directory: app/ios
+        run: |
+          ruby <<'RUBY'
+          setting = /IPHONEOS_DEPLOYMENT_TARGET = "?([\d.]+)"?;/
+          versions = ->(path) { File.read(path).scan(setting).flatten.uniq.map { |v| Gem::Version.new(v) } }
+          app = versions.('MobileTaskManager.xcodeproj/project.pbxproj').min
+          abort 'The app project sets no IPHONEOS_DEPLOYMENT_TARGET.' unless app
+          low = versions.('Pods/Pods.xcodeproj/project.pbxproj').select { |v| v < app }.sort
+          if low.any?
+            puts "::error title=Pod deployment targets::Pods target iOS #{low.join(', ')}, below the app's iOS #{app}, which Xcode 27 refuses to build. See post_install in app/ios/Podfile."
+            exit 1
+          end
+          puts "Every pod target is at iOS #{app} or later."
+          RUBY
 
       - name: Build iOS Simulator app
         working-directory: app/ios
