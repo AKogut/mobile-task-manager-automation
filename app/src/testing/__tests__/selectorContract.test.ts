@@ -193,7 +193,10 @@ describe('the contract checks, on broken samples', () => {
       'TestIds.swift: no testID constants found',
     );
     expect(() =>
-      parseKotlinTestIds('TestIds.kt', '  const val loginTitle = "login-title"'),
+      parseKotlinTestIds(
+        'TestIds.kt',
+        '  const val loginTitle = "login-title"',
+      ),
     ).toThrow('TestIds.kt: no testID helpers found');
   });
 
