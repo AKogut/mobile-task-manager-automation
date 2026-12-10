@@ -13,7 +13,7 @@ Built as the app under test for the Appium, XCUITest, and Espresso automation su
 | State       | Zustand 5                                     |
 | Persistence | AsyncStorage 3 via Zustand persist middleware |
 | Forms       | React Hook Form 7 + Zod 4                     |
-| Testing     | Jest 29, react-test-renderer                  |
+| Testing     | Jest 30, react-test-renderer                  |
 
 ## Getting started
 
@@ -32,7 +32,7 @@ npm run android
 npm run start
 ```
 
-Node 22.12+ (pinned in `.nvmrc` at the repo root).
+Node 26.14+ (pinned in `.nvmrc` at the repo root).
 
 ## Project structure
 
@@ -41,6 +41,7 @@ app/src/
 ├── components/
 │   └── SegmentedControl.tsx      # Reusable segmented control used for filters and sort
 ├── constants/
+│   ├── app.ts                    # App name and tagline
 │   ├── auth.ts                   # Demo credentials and auth storage key
 │   ├── tasks.ts                  # Tasks storage key
 │   └── testIds.ts                # All testID values — source of truth for automation
@@ -67,6 +68,10 @@ app/src/
 │   ├── EditTaskScreen.tsx
 │   ├── TaskDetailsScreen.tsx
 │   └── SettingsScreen.tsx
+├── testing/
+│   ├── caseCatalogue.ts          # Test-case catalogue checks against the three suites
+│   ├── selectorContract.ts       # testID contract checks across the app and its suites
+│   └── uiTestHarness.ts          # Launch-argument reset and seeding for UI test runs
 └── theme/
     └── palette.ts                # Light and dark color palette
 ```
@@ -140,19 +145,27 @@ npm run typecheck  # TypeScript compiler check (no emit)
 ## Tests
 
 ```bash
-npm test                                     # All 6 suites
-npx jest --testPathPattern=taskScreens       # Screen integration tests
-npx jest --testPathPattern=taskStore         # Store unit tests
+npm test                                     # All 14 suites
+npx jest --testPathPatterns=taskScreens      # Screen integration tests
+npx jest --testPathPatterns=taskStore        # Store unit tests
 ```
 
-| Suite                     | Coverage                                                             |
-| ------------------------- | -------------------------------------------------------------------- |
-| `taskScreens.test.tsx`    | Create, edit, complete, delete, search, filters, sort, clear filters |
-| `taskStore.test.ts`       | CRUD operations and state mutations                                  |
-| `taskSchema.test.ts`      | Zod validation for task form fields                                  |
-| `authStore.test.ts`       | Login, logout, hydration                                             |
-| `loginSchema.test.ts`     | Zod validation for login form                                        |
-| `fakeAuthService.test.ts` | Auth success and error paths                                         |
+| Suite                      | Coverage                                                             |
+| -------------------------- | -------------------------------------------------------------------- |
+| `taskScreens.test.tsx`     | Create, edit, complete, delete, search, filters, sort, clear filters |
+| `taskStore.test.ts`        | CRUD operations and state mutations                                  |
+| `taskSchema.test.ts`       | Zod validation for task form fields                                  |
+| `taskDates.test.ts`        | Date arithmetic, due date parsing and labels, calendar grid          |
+| `taskIds.test.ts`          | Task ID generation and its UUID fallback                             |
+| `authScreens.test.tsx`     | Login and Settings screens: validation, sign-in, errors, logout      |
+| `authStore.test.ts`        | Login, logout, hydration                                             |
+| `loginSchema.test.ts`      | Zod validation for login form                                        |
+| `fakeAuthService.test.ts`  | Auth success and error paths                                         |
+| `RootNavigator.test.tsx`   | Session restore, then the login screen or the authenticated stack    |
+| `uiTestHarness.test.ts`    | UI test launch flags, state reset and task seeding                   |
+| `selectorContract.test.ts` | testID contract: app, `TestIds.swift`, `TestIds.kt`, Appium pages    |
+| `caseCatalogue.test.ts`    | Test-case catalogue against the three suites and the README counts   |
+| `rootScripts.test.ts`      | Root Appium lint/typecheck scripts against CI and the pre-push hook  |
 
 Tests use `react-test-renderer` with a mocked `FlatList` and mocked navigation. No snapshots — all assertions target rendered element props and store state.
 

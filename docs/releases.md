@@ -171,6 +171,7 @@ You can build the assets without creating a tag:
 
 - `Release` builds both and writes their checksums to the run summary, but publishes nothing unless it runs on a tag.
 - `Android APK build` and `iOS Simulator app build` each build one asset.
+- `iOS Simulator app build` runs on `macos-26` (Xcode 26) unless you pick `xcode-27`, which tries the build on Xcode 27 before the other workflows move to it.
 
 Manual runs upload artifacts under:
 

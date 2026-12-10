@@ -16,7 +16,7 @@ each platform produces its own isolated Allure report and its own
 | Delete            | `task-delete.spec.ts`                            | TC-TASK-017…019   |
 | Edit              | `task-edit.spec.ts`                              | TC-TASK-020…025   |
 | Search            | `task-search.spec.ts`                            | TC-SEARCH-001…006 |
-| Filters           | `task-filter.spec.ts`                            | TC-FILTER-001…007 |
+| Filters           | `task-filter.spec.ts`                            | TC-FILTER-001…014 |
 | Sort              | `task-sort.spec.ts`                              | TC-SORT-001…006   |
 | Navigation        | `task-nav.spec.ts`                               | TC-NAV-001…010    |
 
@@ -25,7 +25,7 @@ Full, human-readable test-case definitions live in
 
 ## Prerequisites
 
-- Node.js 22.12+ (pinned in `.nvmrc`).
+- Node.js 26.14+ (pinned in `.nvmrc`).
 - Appium 3 server reachable on `http://localhost:4723`.
 - **iOS** — Xcode with the configured simulator.
 - **Android** — Android Studio, SDK, and the configured emulator.
@@ -166,7 +166,7 @@ src/
     globals.d.ts           # browser / driver / $ ambient declarations
   tests/
     auth/                  # authentication suites
-    tasks/                 # task CRUD, complete, search, filter suites
+    tasks/                 # task CRUD, complete, search, filter, sort and navigation suites
 ```
 
 ## Architecture & patterns
@@ -243,7 +243,7 @@ Tasks persist via the app's local storage, so the suite resets state itself:
   retries stay disabled (`connectionRetryCount: 0`) because retrying session
   establishment spawns a second WDA `xcodebuild` that competes for port 8100;
   timeouts are kept generous instead (`connectionRetryTimeout` 5 min, Mocha
-  hook/test timeout 3 min to cover multi-task setup).
+  hook/test timeout 5 min to cover multi-task setup).
 - **Prebuilt WDA.** Setting `WDA_DERIVED_DATA` makes Appium reuse a prebuilt
   WebDriverAgent and skip the 3–10 min cold build on the first iOS session.
 
@@ -253,3 +253,8 @@ Tasks persist via the app's local storage, so the suite resets state itself:
 npm run typecheck
 npm run lint
 ```
+
+`npm run lint` hands over to `npm run lint:appium` in the repository root:
+ESLint with the root flat config (`eslint.config.mjs`) and zero warnings
+allowed, which is what CI runs. It needs the root install (`npm ci` in the
+repository root) as well as this package's.

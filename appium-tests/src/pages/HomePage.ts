@@ -146,7 +146,10 @@ export class HomePage extends BasePage {
 
   public async clearSearch(): Promise<void> {
     await this.dismissKeyboard();
+    await this.tapClearFiltersUntilGone();
+  }
 
+  private async tapClearFiltersUntilGone(): Promise<void> {
     const clearButton = this.elByAccessibilityLabel(this.CLEAR_FILTERS_LABEL);
 
     await browser.waitUntil(
@@ -344,6 +347,20 @@ export class HomePage extends BasePage {
     return selected === 'true' || selected === '1';
   }
 
+  public async isStatusFilterSelected(value: StatusFilter): Promise<boolean> {
+    await this.scrollIntoView(this.statusFilterId(value));
+
+    return this.isSegmentSelected(this.statusFilterId(value));
+  }
+
+  public async isPriorityFilterSelected(
+    value: PriorityFilter,
+  ): Promise<boolean> {
+    await this.scrollIntoView(this.priorityFilterId(value));
+
+    return this.isSegmentSelected(this.priorityFilterId(value));
+  }
+
   public async sortBy(option: SortOption): Promise<void> {
     await this.revealSortButton(option);
     await this.selectSegment(this.sortButtonId(option));
@@ -361,15 +378,39 @@ export class HomePage extends BasePage {
   }
 
   public async tapClearFilters(): Promise<void> {
-    await this.elByAccessibilityLabel('Clear filters').click();
+    await this.dismissKeyboard();
+    await this.revealControlsHeader();
+
+    const clearButton = this.elByAccessibilityLabel(this.CLEAR_FILTERS_LABEL);
+
+    await clearButton.waitForExist({
+      timeout: 10000,
+      timeoutMsg: 'Clear filters button did not appear',
+    });
+    await this.tapClearFiltersUntilGone();
   }
 
   public async getActiveFiltersCount(): Promise<string> {
+    await this.revealControlsHeader();
+
     return this.getText(this.ACTIVE_FILTERS_COUNT);
   }
 
   public async isActiveFiltersBadgeVisible(): Promise<boolean> {
-    return this.isElementDisplayed(this.ACTIVE_FILTERS_COUNT);
+    await this.revealControlsHeader();
+
+    return this.el(this.ACTIVE_FILTERS_COUNT).isExisting();
+  }
+
+  public async isSearchEmpty(): Promise<boolean> {
+    await this.revealControlsHeader();
+
+    return this.isInputEmpty(this.SEARCH_INPUT);
+  }
+
+  private async revealControlsHeader(): Promise<void> {
+    await this.scrollToTop(this.TASK_LIST_TITLE);
+    await this.scrollIntoView(this.SEARCH_INPUT);
   }
 
   public async isNoResultsCardVisible(): Promise<boolean> {

@@ -28,7 +28,7 @@
 
 ## Highlights
 
-- **63 cross-platform · 63 native iOS · 60 native Android** test cases, every one traced to a shared, versioned [test-case catalogue](./docs/test-cases/).
+- **70 cross-platform · 63 native iOS · 60 native Android** test cases, every one traced to a shared, versioned [test-case catalogue](./docs/test-cases/).
 - **The same journeys, three runtimes.** A WebDriver driver (Appium) and each platform's own test runtime (XCUITest, Espresso) validate identical flows, making their trade-offs directly comparable.
 - **One nightly pipeline** orchestrates all four drivers and publishes a single aggregated [live report](https://akogut.github.io/mobile-task-manager-automation/) to GitHub Pages.
 - **Engineering depth, not just green checks.** Launch-argument state seeding cut the heaviest test setup by ~78%; CI failures were root-caused (ABI mismatches, emulator geometry, runner timeouts) rather than papered over.
@@ -132,12 +132,14 @@ npm run android
 | ------------------------------------- | ------------------------------------------------------------- |
 | `npm run lint`                        | ESLint for the React Native app                               |
 | `npm run typecheck`                   | TypeScript strict check                                       |
+| `npm run lint:appium`                 | ESLint for the Appium suite, as CI runs it (zero warnings)    |
+| `npm run typecheck:appium`            | TypeScript check for the Appium suite                         |
 | `npm run format`                      | Prettier write                                                |
 | `npm run format:check`                | Prettier check (CI)                                           |
 | `npm run app:test`                    | Jest unit tests                                               |
 | `npm test --prefix app -- --coverage` | Jest with the coverage report (`app/coverage/`) and threshold |
 
-**Git hooks** (Husky + lint-staged) run ESLint and Prettier on staged files before each commit; the pre-push hook runs lint, typecheck and the unit tests.
+**Git hooks** (Husky + lint-staged) run ESLint and Prettier on staged files before each commit; the pre-push hook runs lint, typecheck and the unit tests for the app, and `lint:appium` and `typecheck:appium` when `appium-tests/node_modules` exists. The two Appium scripts need `npm ci` in `appium-tests/` first; without it the hook skips them and says so.
 
 ## Test automation
 
@@ -149,13 +151,14 @@ shared [test cases](./docs/test-cases/):
 
 | Suite          | Stack                     | Cases | Path             | Docs                                |
 | -------------- | ------------------------- | ----- | ---------------- | ----------------------------------- |
-| Cross-platform | Appium 3 + WebdriverIO 10 | 63    | `appium-tests/`  | [README](./appium-tests/README.md)  |
+| Cross-platform | Appium 3 + WebdriverIO 10 | 70    | `appium-tests/`  | [README](./appium-tests/README.md)  |
 | iOS native     | Swift + XCUITest          | 63    | `ios-tests/`     | [README](./ios-tests/README.md)     |
 | Android native | Kotlin + Espresso         | 60    | `android-tests/` | [README](./android-tests/README.md) |
 
 The iOS XCUITest suite mirrors the Appium coverage case-for-case (auth, task
-CRUD, complete/reopen, search, and filters), so the same behavior is validated
-through both a WebDriver driver and the native XCTest runtime.
+CRUD, complete/reopen, search, filters, sort, and navigation), so the same
+behavior is validated through both a WebDriver driver and the native XCTest
+runtime. The exception is TC-FILTER-008 to 014, which only Appium runs so far.
 
 ### Combined report
 
@@ -189,6 +192,7 @@ files.
 cd appium-tests
 npm ci
 npm run test:ios        # or: npm run test:android
+npm run report:ios      # or: npm run report:android
 npm run report:open:ios # or: npm run report:open:android
 ```
 
