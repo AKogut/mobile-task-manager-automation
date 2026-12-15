@@ -1,4 +1,4 @@
-import { Alert } from 'react-native';
+import { Alert, Text } from 'react-native';
 import {
   act,
   create,
@@ -222,6 +222,31 @@ describe('task screen flows', () => {
       });
       activeRenderers.length = 0;
     });
+  });
+
+  it('previews the due date that was typed, also east of UTC', async () => {
+    const renderer = await renderWithAct(
+      <AddTaskScreen navigation={baseNavigation} route={{} as never} />,
+    );
+    const root = renderer.root;
+
+    await act(async () => {
+      changeText(
+        root.findByProps({ testID: TestIds.taskDueDateInput }),
+        '2026-12-15',
+      );
+      await flushPromises();
+    });
+
+    const previewTexts = root
+      .findByProps({ testID: TestIds.taskDueDateCalendarPreview })
+      .findAllByType(Text)
+      .map(getChildren);
+
+    expect(new Date(2026, 11, 15).getTimezoneOffset()).toBeLessThan(0);
+    expect(previewTexts).toEqual(
+      expect.arrayContaining(['Dec', '15', 'Tuesday']),
+    );
   });
 
   it('creates a task from the add task screen', async () => {

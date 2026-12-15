@@ -92,22 +92,10 @@ function parseDueDatePreview(dueDate: string): DueDatePreview {
   }
 
   return {
-    weekday: date.toLocaleDateString('en-US', {
-      weekday: 'long',
-      timeZone: 'UTC',
-    }),
-    month: date.toLocaleDateString('en-US', {
-      month: 'short',
-      timeZone: 'UTC',
-    }),
-    day: date.toLocaleDateString('en-US', {
-      day: '2-digit',
-      timeZone: 'UTC',
-    }),
-    year: date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      timeZone: 'UTC',
-    }),
+    weekday: date.toLocaleDateString('en-US', { weekday: 'long' }),
+    month: date.toLocaleDateString('en-US', { month: 'short' }),
+    day: date.toLocaleDateString('en-US', { day: '2-digit' }),
+    year: date.toLocaleDateString('en-US', { year: 'numeric' }),
   };
 }
 
