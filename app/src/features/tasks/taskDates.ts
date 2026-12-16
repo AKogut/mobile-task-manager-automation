@@ -21,9 +21,19 @@ export function addDays(date: Date, days: number): Date {
   return nextDate;
 }
 
+// A month without the day, such as 31 January plus one month, ends on its last
+// day. setMonth alone would run over into the month after it.
 export function addMonths(date: Date, months: number): Date {
   const nextDate = new Date(date);
+  nextDate.setDate(1);
   nextDate.setMonth(nextDate.getMonth() + months);
+
+  const lastDay = new Date(
+    nextDate.getFullYear(),
+    nextDate.getMonth() + 1,
+    0,
+  ).getDate();
+  nextDate.setDate(Math.min(date.getDate(), lastDay));
 
   return nextDate;
 }

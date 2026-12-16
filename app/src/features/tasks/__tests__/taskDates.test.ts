@@ -35,6 +35,19 @@ describe('taskDates', () => {
       );
     });
 
+    it.each([
+      ['a month without the 31st', new Date(2027, 0, 31), 1, '2027-02-28'],
+      ['a leap February', new Date(2028, 0, 31), 1, '2028-02-29'],
+      ['a year boundary', new Date(2026, 11, 31), 2, '2027-02-28'],
+      ['a step back', new Date(2027, 2, 31), -1, '2027-02-28'],
+      ['a 30-day month', new Date(2026, 9, 31), 1, '2026-11-30'],
+    ])('ends on the last day of %s', (_, start, months, expected) => {
+      const before = formatDateInputValue(start);
+
+      expect(formatDateInputValue(addMonths(start, months))).toBe(expected);
+      expect(formatDateInputValue(start)).toBe(before);
+    });
+
     it('returns the first day of the month', () => {
       expect(formatDateInputValue(startOfMonth(new Date(2026, 10, 30)))).toBe(
         '2026-11-01',
