@@ -111,6 +111,76 @@ jobs:
             app/coverage/badge.json
           retention-days: 30
 
+  discord:
+    name: Report to Discord
+    needs: [appium, xcuitest, espresso]
+    # A run started by hand for some of the suites posts nothing: the others
+    # would be reported as suites without results.
+    if: |
+      !cancelled() &&
+      (github.event_name == 'schedule' ||
+       (inputs.appium_ios && inputs.appium_android && inputs.xcuitest && inputs.espresso))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install the repository tooling
+        run: npm ci
+
+      - name: Download Appium iOS results
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: flakemetry-results-ios
+          path: results/appium-ios
+
+      - name: Download Appium Android results
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: flakemetry-results-android
+          path: results/appium-android
+
+      - name: Download XCUITest results
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: xcuitest-results
+          path: results/xcuitest
+
+      - name: Download Espresso results
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: espresso-results
+          path: results/espresso
+
+      # --no keeps npx to the CLI in the lockfile, so this step never downloads
+      # code next to the secret.
+      - name: Post the report
+        env:
+          FLAKEMETRY_DISCORD_WEBHOOK: ${{ secrets.FLAKEMETRY_DISCORD_WEBHOOK }}
+        run: >-
+          npx --no -- flakemetry discord
+          --title "Mobile Task Manager, nightly E2E"
+          --suite "Appium iOS=results/appium-ios"
+          --suite "Appium Android=results/appium-android"
+          --suite "XCUITest=results/xcuitest"
+          --suite "Espresso=results/espresso"
+          --history-url https://akogut.github.io/flakemetry/demo/mobile/flaky.html
+
   report:
     name: Aggregate reports
     needs: [appium, xcuitest, espresso, coverage]
