@@ -185,6 +185,13 @@ a trace of the commands it sent to the device, as `flakemetry-results-android`
 and `flakemetry-results-ios`. The reporter needs no secret and only writes
 files.
 
+The nightly run also posts one message to Discord with `flakemetry discord`: a
+line per suite, the failed tests grouped by error, the flaky ones, and links to
+the run and the history. A suite that left no results counts as a failure. It
+needs a webhook URL in the repository secret `FLAKEMETRY_DISCORD_WEBHOOK`;
+without it nothing is posted and the run is unaffected. The unit tests are not
+in the message, because their job keeps only coverage.
+
 ### Run locally
 
 ```bash
