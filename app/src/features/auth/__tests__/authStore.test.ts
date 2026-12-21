@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { AUTH_STORAGE_KEY, DEMO_CREDENTIALS } from '@/constants/auth';
 import { selectIsAuthenticated, useAuthStore } from '@/features/auth/authStore';
+import { appStorage } from '@/services/appStorage';
 import * as fakeAuthService from '@/features/auth/fakeAuthService';
 
 const initialAuthState = {
@@ -76,7 +77,7 @@ describe('authStore', () => {
       .login(DEMO_CREDENTIALS.email, DEMO_CREDENTIALS.password);
     await waitForPersistedState();
 
-    const persistedState = await AsyncStorage.getItem(AUTH_STORAGE_KEY);
+    const persistedState = await appStorage.getItem(AUTH_STORAGE_KEY);
 
     expect(persistedState).toContain(DEMO_CREDENTIALS.email);
     expect(persistedState).toContain('demo-session-token');
@@ -124,7 +125,7 @@ describe('authStore', () => {
 
   it('restores a persisted session and marks the store hydrated', async () => {
     useAuthStore.setState({ ...initialAuthState, hasHydrated: false });
-    await AsyncStorage.setItem(
+    await appStorage.setItem(
       AUTH_STORAGE_KEY,
       JSON.stringify({
         state: {

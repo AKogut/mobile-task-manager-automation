@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { TASKS_STORAGE_KEY } from '@/constants/tasks';
 import { selectHasTasks, useTaskStore } from '@/features/tasks/taskStore';
 import type { Task } from '@/features/tasks/taskTypes';
+import { appStorage } from '@/services/appStorage';
 
 const sampleTasks: Task[] = [
   {
@@ -124,7 +125,7 @@ describe('taskStore', () => {
     useTaskStore.getState().setTasks(sampleTasks);
     await waitForPersistedState();
 
-    const persistedState = await AsyncStorage.getItem(TASKS_STORAGE_KEY);
+    const persistedState = await appStorage.getItem(TASKS_STORAGE_KEY);
 
     expect(persistedState).toContain('Write test plan');
     expect(persistedState).toContain('task-1');
@@ -139,7 +140,7 @@ describe('taskStore', () => {
   it('rehydrates tasks from AsyncStorage', async () => {
     useTaskStore.setState(initialTaskState);
 
-    await AsyncStorage.setItem(
+    await appStorage.setItem(
       TASKS_STORAGE_KEY,
       JSON.stringify({
         state: {
