@@ -1,10 +1,10 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { AUTH_STORAGE_KEY } from '@/constants/auth';
 import { authenticate } from '@/features/auth/fakeAuthService';
 import type { AuthSession, User } from '@/features/auth/authTypes';
+import { appStorage } from '@/services/appStorage';
 
 type AuthState = {
   user: User | null;
@@ -71,7 +71,7 @@ export const useAuthStore = create<AuthState>()(
     {
       name: AUTH_STORAGE_KEY,
       skipHydration: true,
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => appStorage),
       partialize: state => ({
         user: state.user,
         token: state.token,

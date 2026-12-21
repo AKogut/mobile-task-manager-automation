@@ -5,6 +5,7 @@ import { TASKS_STORAGE_KEY } from '@/constants/tasks';
 import { selectIsAuthenticated, useAuthStore } from '@/features/auth/authStore';
 import { useTaskStore } from '@/features/tasks/taskStore';
 import type { Task } from '@/features/tasks/taskTypes';
+import { appStorage } from '@/services/appStorage';
 import {
   bootstrapPersistence,
   getUITestSeedTasks,
@@ -37,7 +38,7 @@ function encodeLaunchValue(value: string): string {
 }
 
 async function persistPreviousSession(): Promise<void> {
-  await AsyncStorage.setItem(
+  await appStorage.setItem(
     AUTH_STORAGE_KEY,
     JSON.stringify({
       state: {
@@ -51,7 +52,7 @@ async function persistPreviousSession(): Promise<void> {
       version: 0,
     }),
   );
-  await AsyncStorage.setItem(
+  await appStorage.setItem(
     TASKS_STORAGE_KEY,
     JSON.stringify({ state: { tasks: [persistedTask] }, version: 0 }),
   );
@@ -131,12 +132,12 @@ describe('uiTestHarness', () => {
 
       expect(selectIsAuthenticated(useAuthStore.getState())).toBe(false);
       expect(useTaskStore.getState().tasks).toEqual([]);
-      expect(
-        (await AsyncStorage.getItem(AUTH_STORAGE_KEY)) ?? '',
-      ).not.toContain('persisted-token');
-      expect(
-        (await AsyncStorage.getItem(TASKS_STORAGE_KEY)) ?? '',
-      ).not.toContain(persistedTask.id);
+      expect((await appStorage.getItem(AUTH_STORAGE_KEY)) ?? '').not.toContain(
+        'persisted-token',
+      );
+      expect((await appStorage.getItem(TASKS_STORAGE_KEY)) ?? '').not.toContain(
+        persistedTask.id,
+      );
     });
 
     it('signs in the demo user for an authenticated UI test', async () => {

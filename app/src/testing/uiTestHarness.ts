@@ -1,10 +1,9 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
 import { AUTH_STORAGE_KEY, DEMO_CREDENTIALS } from '@/constants/auth';
 import { TASKS_STORAGE_KEY } from '@/constants/tasks';
 import { useAuthStore } from '@/features/auth/authStore';
 import { useTaskStore } from '@/features/tasks/taskStore';
 import type { Task } from '@/features/tasks/taskTypes';
+import { appStorage } from '@/services/appStorage';
 
 export type RootProps = {
   isUITest?: boolean;
@@ -49,7 +48,7 @@ export function getUITestSeedTasks(props: RootProps): Task[] {
 }
 
 async function clearPersistedState(): Promise<void> {
-  await Promise.all(PERSISTED_KEYS.map(key => AsyncStorage.removeItem(key)));
+  await Promise.all(PERSISTED_KEYS.map(key => appStorage.removeItem(key)));
 }
 
 function seedAuthenticatedSession(): void {

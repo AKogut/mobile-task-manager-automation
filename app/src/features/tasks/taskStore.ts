@@ -1,10 +1,10 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { TASKS_STORAGE_KEY } from '@/constants/tasks';
 import { createTaskId } from '@/features/tasks/taskIds';
 import type { Task } from '@/features/tasks/taskTypes';
+import { appStorage } from '@/services/appStorage';
 
 export type TaskDraft = Omit<Task, 'id' | 'completed' | 'createdAt'>;
 
@@ -71,7 +71,7 @@ export const useTaskStore = create<TaskState>()(
     {
       name: TASKS_STORAGE_KEY,
       skipHydration: true,
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => appStorage),
       partialize: state => ({
         tasks: state.tasks,
       }),
