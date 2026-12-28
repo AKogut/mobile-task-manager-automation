@@ -153,6 +153,8 @@ The tag starts the [`Release`](../.github/workflows/release.yml) workflow:
 
 If either build fails, nothing is published. Re-running the failed jobs completes the same release; re-running the publish job replaces its assets.
 
+Both apps take their version from the tag: `v3.5.1` builds version `3.5.1`, build `30501` (`major * 10000 + minor * 100 + patch`). A tag that is not `v<major>.<minor>.<patch>`, with minor and patch up to 99, fails both builds, so nothing is published. Each build also fails if the app it made does not carry that version.
+
 After the workflow finishes, open:
 
 ```text
@@ -172,6 +174,8 @@ You can build the assets without creating a tag:
 - `Release` builds both and writes their checksums to the run summary, but publishes nothing unless it runs on a tag.
 - `Android APK build` and `iOS Simulator app build` each build one asset.
 - `iOS Simulator app build` runs on `macos-26` (Xcode 26) unless you pick `xcode-27`, which tries the build on Xcode 27 before the other workflows move to it.
+
+Without a tag, these runs build version `0.0.0`, build `1`, so their apps cannot be mistaken for a release. Every other build, local ones included, stays at `1.0`, build `1`.
 
 Manual runs upload artifacts under:
 
@@ -202,6 +206,8 @@ Use:
 - The APK is signed with the default Android debug keystore.
 - Do not use this APK for Play Store distribution.
 - Releases up to v3.2.0 published Debug builds without the bundle — `MobileTaskManager-debug.apk` and a Simulator app — which needed Metro to start.
+- Releases up to v3.4.2 all report version `1.0`, build `1`, whatever their tag.
+- Android refuses to install a lower build over a higher one, so uninstall a released APK before you install a manual or local build: `adb uninstall com.mobiletaskmanager`.
 - iOS Simulator `.app` bundles do not require code signing.
 - Physical iPhone builds require Apple signing certificates and provisioning profiles.
 - Production Android APK/AAB and iOS IPA workflows should be added later with proper signing secrets in GitHub Actions.
