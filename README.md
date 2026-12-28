@@ -188,10 +188,9 @@ files.
 
 The Flakemetry report puts the four suites on one page with `flakemetry report`:
 every try of a failed or flaky test with its own error, the Appium commands it
-sent, and how the test did in the last 14 nightly runs. Only the Appium tests
-have that history: the files of the native suites do not name the run they came
-from. The page is also the artifact `flakemetry-report` of each run, and a
-problem with it never turns the run red.
+sent, and how the test did in the last 14 nightly runs. The page is also the
+artifact `flakemetry-report` of each run, and a problem with it never turns the
+run red.
 
 The nightly run also posts one message to Discord with `flakemetry discord`: a
 line per suite, the failed tests grouped by error, the flaky ones, and links to

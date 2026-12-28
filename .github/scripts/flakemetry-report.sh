@@ -4,25 +4,22 @@ set -euo pipefail
 work=flakemetry-input
 past_runs=14
 
-now=()
-earlier=()
+artifacts=()
 suites=()
 history=()
 
 add_suite() {
-  local selected=$1 name=$2 artifact=$3 has_history=$4
+  local selected=$1 name=$2 artifact=$3
   [ "$selected" = true ] || return 0
-  now+=(--pattern "$artifact")
+  artifacts+=(--pattern "$artifact")
   suites+=(--suite "$name=$work/now/$artifact")
-  [ "$has_history" = true ] || return 0
-  earlier+=(--pattern "$artifact")
   history+=(--history "$name=$work/history/*/$artifact")
 }
 
-add_suite "$APPIUM_IOS" 'Appium iOS' flakemetry-results-ios true
-add_suite "$APPIUM_ANDROID" 'Appium Android' flakemetry-results-android true
-add_suite "$XCUITEST" 'XCUITest' xcuitest-results false
-add_suite "$ESPRESSO" 'Espresso' espresso-results false
+add_suite "$APPIUM_IOS" 'Appium iOS' flakemetry-results-ios
+add_suite "$APPIUM_ANDROID" 'Appium Android' flakemetry-results-android
+add_suite "$XCUITEST" 'XCUITest' xcuitest-results
+add_suite "$ESPRESSO" 'Espresso' espresso-results
 
 if [ "${#suites[@]}" -eq 0 ]; then
   echo "No suite was selected, so there is nothing to report."
@@ -32,17 +29,15 @@ fi
 rm -rf "$work"
 mkdir -p "$work/history"
 
-gh run download "$GITHUB_RUN_ID" "${now[@]}" --dir "$work/now" ||
+gh run download "$GITHUB_RUN_ID" "${artifacts[@]}" --dir "$work/now" ||
   echo "::warning::The results of this run could not be downloaded."
 
-if [ "${#earlier[@]}" -gt 0 ]; then
-  gh run list --workflow nightly-e2e.yml --branch main --status completed --limit "$past_runs" \
-    --json databaseId --jq '.[].databaseId' |
-    xargs -P 8 -I{} gh run download {} "${earlier[@]}" --dir "$work/history/{}" ||
-    echo "::warning::Some earlier runs could not be downloaded, so the history is shorter."
-fi
+gh run list --workflow nightly-e2e.yml --branch main --status completed --limit "$past_runs" \
+  --json databaseId --jq '.[].databaseId' |
+  xargs -P 8 -I{} gh run download {} "${artifacts[@]}" --dir "$work/history/{}" ||
+  echo "::warning::Some earlier runs could not be downloaded, so the history is shorter."
 
 npx --no -- flakemetry report \
   --title 'Mobile Task Manager, nightly E2E' \
   --output flakemetry-report \
-  "${suites[@]}" ${history[@]+"${history[@]}"}
+  "${suites[@]}" "${history[@]}"
