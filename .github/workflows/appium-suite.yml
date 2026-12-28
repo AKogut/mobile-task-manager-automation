@@ -166,9 +166,9 @@ jobs:
           retention-days: 3
 
   test-ios:
-    name: iOS tests (iPhone 16)
+    name: iOS tests (iOS Simulator)
     if: ${{ inputs.platform == 'ios' || inputs.platform == 'both' }}
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 120
 
     env:
@@ -204,56 +204,33 @@ jobs:
 
       - name: Select available iOS simulator
         run: |
-          SIM_JSON=$(xcrun simctl list devices available -j)
-
-          SIM_UDID=$(echo "$SIM_JSON" | python3 -c "
-          import sys, json
-          d = json.load(sys.stdin)
-          for rt, devs in d['devices'].items():
-              for dev in devs:
-                  if 'iPhone 16' in dev['name'] and dev['isAvailable']:
-                      print(dev['udid'])
-                      sys.exit()
-          " 2>/dev/null || echo "")
-
+          xcrun simctl list devices available > /dev/null
+          SIM_UDID=""
+          for attempt in 1 2 3 4 5 6 7 8; do
+            xcodebuild -showdestinations \
+              -workspace app/ios/MobileTaskManager.xcworkspace \
+              -scheme MobileTaskManager > xcode-destinations.txt
+            SIM_UDID=$(ruby ios-tests/scripts/select-simulator.rb < xcode-destinations.txt)
+            [ -n "$SIM_UDID" ] && break
+            echo "xcodebuild lists no simulator yet (attempt $attempt of 8); waiting for the simulator runtimes to become available"
+            sleep 15
+          done
           if [ -z "$SIM_UDID" ]; then
-            SIM_UDID=$(echo "$SIM_JSON" | python3 -c "
-          import sys, json
-          d = json.load(sys.stdin)
-          for rt, devs in d['devices'].items():
-              for dev in devs:
-                  if 'iPhone' in dev['name'] and dev['isAvailable']:
-                      print(dev['udid'])
-                      sys.exit()
-          " 2>/dev/null || echo "")
+            echo 'No eligible iPhone simulator found' >&2
+            cat xcode-destinations.txt >&2
+            xcrun simctl runtime list >&2 || true
+            xcrun simctl list devices available >&2
+            exit 1
           fi
 
-          DEVICE_NAME=$(echo "$SIM_JSON" | python3 -c "
-          import sys, json
-          d = json.load(sys.stdin)
-          for rt, devs in d['devices'].items():
-              for dev in devs:
-                  if dev.get('udid') == '$SIM_UDID':
-                      print(dev['name'])
-                      sys.exit()
-          " 2>/dev/null || echo "iPhone 16")
-
-          PLATFORM_VERSION=$(echo "$SIM_JSON" | python3 -c "
-          import sys, json, re
-          d = json.load(sys.stdin)
-          for rt, devs in d['devices'].items():
-              for dev in devs:
-                  if dev.get('udid') == '$SIM_UDID':
-                      m = re.search(r'iOS-(\d+)-(\d+)', rt)
-                      if m:
-                          print(m.group(1) + '.' + m.group(2))
-                      sys.exit()
-          " 2>/dev/null || echo "18.5")
+          DESTINATION=$(grep -m1 "$SIM_UDID" xcode-destinations.txt | xargs)
+          DEVICE_NAME=$(sed -E 's/.*name:([^,}]*[^,} ]).*/\1/' <<< "$DESTINATION")
+          PLATFORM_VERSION=$(sed -E 's/.*OS:([0-9]+\.[0-9]+).*/\1/' <<< "$DESTINATION")
 
           echo "APPIUM_IOS_UDID=$SIM_UDID"           >> "$GITHUB_ENV"
           echo "APPIUM_IOS_DEVICE_NAME=$DEVICE_NAME" >> "$GITHUB_ENV"
           echo "APPIUM_IOS_PLATFORM_VERSION=$PLATFORM_VERSION" >> "$GITHUB_ENV"
-          echo "Selected: $DEVICE_NAME ($SIM_UDID) — iOS $PLATFORM_VERSION"
+          echo "Selected: $DEVICE_NAME ($SIM_UDID), iOS $PLATFORM_VERSION"
 
       - name: Boot iOS simulator
         run: |
