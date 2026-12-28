@@ -199,6 +199,10 @@ export abstract class BasePage {
     return elements[0].isDisplayed();
   }
 
+  protected async isKeyboardShown(): Promise<boolean> {
+    return browser.isKeyboardShown().catch(() => false);
+  }
+
   public abstract isDisplayed(): Promise<boolean>;
 
   protected isAndroid(): boolean {
