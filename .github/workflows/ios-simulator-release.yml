@@ -29,6 +29,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Set the app version
+        run: .github/scripts/app-version.sh
+
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -78,6 +81,8 @@ jobs:
             -derivedDataPath build/ios-simulator \
             FORCE_BUNDLING=YES \
             CODE_SIGNING_ALLOWED=NO \
+            MARKETING_VERSION="$APP_VERSION" \
+            CURRENT_PROJECT_VERSION="$APP_BUILD" \
             build
 
       - name: Package iOS Simulator app
@@ -87,6 +92,13 @@ jobs:
           test -d "${APP_PATH}"
           if [ ! -f "${APP_PATH}/main.jsbundle" ]; then
             echo '::error title=iOS Simulator app::The app has no main.jsbundle, so it would need Metro to start.'
+            exit 1
+          fi
+          version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "${APP_PATH}/Info.plist")
+          build=$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "${APP_PATH}/Info.plist")
+          echo "App version $version, build $build"
+          if [[ "$version" != "$APP_VERSION" || "$build" != "$APP_BUILD" ]]; then
+            echo "::error title=iOS Simulator app::The app is not version $APP_VERSION, build $APP_BUILD."
             exit 1
           fi
           ditto -c -k --sequesterRsrc --keepParent "${APP_PATH}" "release-assets/${IOS_APP_ZIP}"
