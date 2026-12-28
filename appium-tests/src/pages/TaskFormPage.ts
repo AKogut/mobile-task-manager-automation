@@ -68,7 +68,6 @@ export class TaskFormPage extends BasePage {
   }
 
   public async selectPriority(value: Priority): Promise<void> {
-    await this.dismissIosKeyboard();
     await this.tap(this.priorityOptionId(value));
   }
 
@@ -84,7 +83,6 @@ export class TaskFormPage extends BasePage {
     option: QuickDate,
     expectedValue?: string,
   ): Promise<void> {
-    await this.dismissIosKeyboard();
     await browser.waitUntil(
       async () => {
         const dueDate = await this.getDueDateValue();
@@ -123,7 +121,7 @@ export class TaskFormPage extends BasePage {
   }
 
   public async submit(): Promise<void> {
-    await this.dismissIosKeyboard();
+    await this.uncoverSubmitButton();
     await this.scrollIntoView(this.SUBMIT_BUTTON);
     await this.tap(this.SUBMIT_BUTTON);
   }
@@ -148,14 +146,17 @@ export class TaskFormPage extends BasePage {
     await this.submit();
   }
 
-  private async dismissIosKeyboard(): Promise<void> {
+  private async uncoverSubmitButton(): Promise<void> {
     if (!this.isIos()) {
       return;
     }
 
     await browser.waitUntil(
       async () => {
-        if (!(await this.isKeyboardShown())) {
+        if (
+          (await this.isElementDisplayed(this.SUBMIT_BUTTON)) ||
+          !(await this.isKeyboardShown())
+        ) {
           return true;
         }
 
@@ -166,7 +167,7 @@ export class TaskFormPage extends BasePage {
       {
         timeout: 10000,
         interval: 500,
-        timeoutMsg: 'The keyboard still covers the task form',
+        timeoutMsg: 'The keyboard still covers the submit button',
       },
     );
   }
