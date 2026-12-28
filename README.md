@@ -167,6 +167,7 @@ workflow orchestrates every suite and publishes one combined
 [**live report**](https://akogut.github.io/mobile-task-manager-automation/) to
 GitHub Pages, with a card per driver:
 
+- [All suites](https://akogut.github.io/mobile-task-manager-automation/flakemetry/) — Flakemetry
 - [Appium iOS](https://akogut.github.io/mobile-task-manager-automation/ios/) — Allure
 - [Appium Android](https://akogut.github.io/mobile-task-manager-automation/android/) — Allure
 - [Native iOS](https://akogut.github.io/mobile-task-manager-automation/ios-native/) — XCUITest
@@ -184,6 +185,13 @@ writes: one batch per WebdriverIO worker, with every attempt of every test and
 a trace of the commands it sent to the device, as `flakemetry-results-android`
 and `flakemetry-results-ios`. The reporter needs no secret and only writes
 files.
+
+The Flakemetry report puts the four suites on one page with `flakemetry report`:
+every try of a failed or flaky test with its own error, the Appium commands it
+sent, and how the test did in the last 14 nightly runs. Only the Appium tests
+have that history: the files of the native suites do not name the run they came
+from. The page is also the artifact `flakemetry-report` of each run, and a
+problem with it never turns the run red.
 
 The nightly run also posts one message to Discord with `flakemetry discord`: a
 line per suite, the failed tests grouped by error, the flaky ones, and links to
