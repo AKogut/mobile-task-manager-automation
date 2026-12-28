@@ -181,9 +181,55 @@ jobs:
           --suite "Espresso=results/espresso"
           --history-url https://akogut.github.io/flakemetry/demo/mobile/flaky.html
 
+  flakemetry:
+    name: Flakemetry report
+    needs: [appium, xcuitest, espresso]
+    if: |
+      !cancelled() &&
+      (needs.appium.result != 'skipped' ||
+       needs.xcuitest.result != 'skipped' ||
+       needs.espresso.result != 'skipped')
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install the repository tooling
+        run: npm ci
+
+      - name: Write the report with the history of earlier nights
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          APPIUM_IOS: ${{ github.event_name == 'schedule' || inputs.appium_ios }}
+          APPIUM_ANDROID: ${{ github.event_name == 'schedule' || inputs.appium_android }}
+          XCUITEST: ${{ github.event_name == 'schedule' || inputs.xcuitest }}
+          ESPRESSO: ${{ github.event_name == 'schedule' || inputs.espresso }}
+        run: .github/scripts/flakemetry-report.sh
+
+      - name: Upload the report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flakemetry-report
+          path: flakemetry-report/
+          retention-days: 30
+
   report:
     name: Aggregate reports
-    needs: [appium, xcuitest, espresso, coverage]
+    needs: [appium, xcuitest, espresso, coverage, flakemetry]
     if: |
       always() &&
       (needs.appium.result != 'skipped' ||
@@ -229,6 +275,13 @@ jobs:
         with:
           name: coverage-report
           path: coverage-report
+
+      - name: Download the Flakemetry report
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: flakemetry-report
+          path: site/flakemetry
 
       - name: Detect available results
         id: detect
@@ -308,11 +361,15 @@ jobs:
           COVERAGE_PCT: ${{ steps.detect.outputs.coverage_pct }}
         run: |
           mkdir -p site
+          FLAKEMETRY_CARD=""
           IOS_CARD=""
           ANDROID_CARD=""
           IOS_NATIVE_CARD=""
           ANDROID_NATIVE_CARD=""
           COVERAGE_CARD=""
+          if [ -f site/flakemetry/index.html ]; then
+            FLAKEMETRY_CARD='<a class="card" href="./flakemetry/"><span class="p">All suites</span><span class="h">Flakemetry report</span></a>'
+          fi
           if [ "$IOS_RAN" = "true" ]; then
             IOS_CARD='<a class="card" href="./ios/"><span class="p">Appium iOS</span><span class="h">XCUITest driver</span></a>'
           fi
@@ -351,7 +408,7 @@ jobs:
               <main>
                 <h1>Mobile Task Manager — E2E Reports</h1>
                 <p>Nightly end-to-end suites</p>
-                <div class="cards">$IOS_CARD$ANDROID_CARD$IOS_NATIVE_CARD$ANDROID_NATIVE_CARD$COVERAGE_CARD<a class="card" href="https://akogut.github.io/flakemetry/demo/mobile/flaky.html"><span class="p">Test history</span><span class="h">Flakemetry</span></a></div>
+                <div class="cards">$FLAKEMETRY_CARD$IOS_CARD$ANDROID_CARD$IOS_NATIVE_CARD$ANDROID_NATIVE_CARD$COVERAGE_CARD<a class="card" href="https://akogut.github.io/flakemetry/demo/mobile/flaky.html"><span class="p">Test history</span><span class="h">Flakemetry, every run</span></a></div>
               </main>
             </body>
           </html>
