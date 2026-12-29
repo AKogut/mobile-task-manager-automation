@@ -33,7 +33,7 @@ gh run download "$GITHUB_RUN_ID" "${artifacts[@]}" --dir "$work/now" ||
   echo "::warning::The results of this run could not be downloaded."
 
 gh run list --workflow nightly-e2e.yml --branch main --status completed --limit "$past_runs" \
-  --json databaseId --jq '.[].databaseId' |
+  --json databaseId,event --jq '.[] | select(.event | startswith("pull_request") | not) | .databaseId' |
   xargs -P 8 -I{} gh run download {} "${artifacts[@]}" --dir "$work/history/{}" ||
   echo "::warning::Some earlier runs could not be downloaded, so the history is shorter."
 
