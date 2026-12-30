@@ -40,7 +40,7 @@ export class TaskFormPage extends BasePage {
   }
 
   public async setTitle(text: string): Promise<void> {
-    await this.typeText(this.TITLE_INPUT, text);
+    await this.typeText(this.TITLE_INPUT, text, { keyByKey: this.isIos() });
   }
 
   public async clearTitle(): Promise<void> {
@@ -56,7 +56,9 @@ export class TaskFormPage extends BasePage {
   }
 
   public async setDescription(text: string): Promise<void> {
-    await this.typeText(this.DESCRIPTION_INPUT, text);
+    await this.typeText(this.DESCRIPTION_INPUT, text, {
+      keyByKey: this.isIos(),
+    });
   }
 
   public async getDescriptionValue(): Promise<string> {
