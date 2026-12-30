@@ -120,7 +120,7 @@ export class HomePage extends BasePage {
 
   public async searchFor(query: string): Promise<void> {
     await this.waitForSearchInputReachable();
-    await this.typeText(this.SEARCH_INPUT, query);
+    await this.typeText(this.SEARCH_INPUT, query, { keyByKey: this.isIos() });
   }
 
   private async waitForSearchInputReachable(): Promise<void> {
