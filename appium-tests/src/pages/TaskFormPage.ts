@@ -121,6 +121,7 @@ export class TaskFormPage extends BasePage {
   }
 
   public async submit(): Promise<void> {
+    await this.uncoverSubmitButton();
     await this.scrollIntoView(this.SUBMIT_BUTTON);
     await this.tap(this.SUBMIT_BUTTON);
   }
@@ -143,6 +144,32 @@ export class TaskFormPage extends BasePage {
     await this.selectPriority(data.priority);
     await this.selectQuickDate(data.quickDate);
     await this.submit();
+  }
+
+  private async uncoverSubmitButton(): Promise<void> {
+    if (!this.isIos()) {
+      return;
+    }
+
+    await browser.waitUntil(
+      async () => {
+        if (
+          (await this.isElementDisplayed(this.SUBMIT_BUTTON)) ||
+          !(await this.isKeyboardShown())
+        ) {
+          return true;
+        }
+
+        await this.tap(this.SCREEN_TITLE);
+
+        return false;
+      },
+      {
+        timeout: 10000,
+        interval: 500,
+        timeoutMsg: 'The keyboard still covers the submit button',
+      },
+    );
   }
 
   private priorityOptionId(value: string): string {

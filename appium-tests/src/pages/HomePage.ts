@@ -186,10 +186,6 @@ export class HomePage extends BasePage {
     }
   }
 
-  private async isKeyboardShown(): Promise<boolean> {
-    return browser.isKeyboardShown().catch(() => false);
-  }
-
   public async tapTask(index: number): Promise<void> {
     await this.scrollTaskItemIntoView(index);
     await this.tap(this.taskItemId(index));
