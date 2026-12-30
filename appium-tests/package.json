@@ -24,7 +24,7 @@
     "@flakemetry/wdio-reporter": "^1.2.8",
     "@types/mocha": "^10.0.10",
     "@types/node": "^26.6.12",
-    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/eslint-plugin": "^8.77.0",
     "@typescript-eslint/parser": "^8.60.0",
     "@wdio/allure-reporter": "^10.2.0",
     "allure-commandline": "^2.46.2",
