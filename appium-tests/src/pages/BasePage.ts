@@ -110,7 +110,11 @@ export abstract class BasePage {
       .perform();
   }
 
-  protected async typeText(testId: string, text: string): Promise<void> {
+  protected async typeText(
+    testId: string,
+    text: string,
+    { keyByKey = false }: { keyByKey?: boolean } = {},
+  ): Promise<void> {
     await this.el(testId).click();
     await this.el(testId).clearValue();
 
@@ -121,7 +125,13 @@ export abstract class BasePage {
     const maxAttempts = 3;
 
     for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-      await this.el(testId).setValue(text);
+      if (keyByKey) {
+        for (const character of text) {
+          await this.el(testId).addValue(character);
+        }
+      } else {
+        await this.el(testId).setValue(text);
+      }
 
       if (await this.waitForFieldValue(testId, text)) {
         return;
