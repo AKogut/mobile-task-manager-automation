@@ -126,8 +126,10 @@ export abstract class BasePage {
 
     for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
       if (keyByKey) {
+        const input = this.el(testId);
+
         for (const character of text) {
-          await this.el(testId).addValue(character);
+          await input.addValue(character);
         }
       } else {
         await this.el(testId).setValue(text);
